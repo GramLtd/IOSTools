@@ -1,0 +1,43 @@
+name: Wallpapers
+options:
+  bundleIdPrefix: com.iostools
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    from: 0.9.19
+targets:
+  Wallpapers:
+    type: application
+    platform: iOS
+    sources: [Wallpapers/Sources]
+    dependencies:
+      - package: ZIPFoundation
+    info:
+      path: Wallpapers/Info.plist
+      properties:
+        CFBundleDisplayName: Обои
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportsDocumentBrowser: true
+        LSSupportsOpeningDocumentsInPlace: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Tendies
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.iostools.tendies]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.iostools.tendies
+            UTTypeDescription: Tendies Wallpaper
+            UTTypeConformsTo: [public.data, public.zip-archive]
+            UTTypeTagSpecification:
+              public.filename-extension: [tendies]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.iostools.wallpapers
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        TARGETED_DEVICE_FAMILY: "1"
