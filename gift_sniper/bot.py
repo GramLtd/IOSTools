@@ -8,7 +8,7 @@ from aiogram.types import Message
 
 import config
 from analyzer import find_deals, fmt, reasons
-from markets import portals, tonnel
+from markets import mrkt, portals, tonnel
 from storage import Storage
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -16,16 +16,17 @@ log = logging.getLogger("bot")
 
 store = Storage()
 dp = Dispatcher()
-last_stats = {"portals": 0, "tonnel": 0, "deals": 0}
+MARKETS = ("portals", "mrkt", "tonnel")
+last_stats = {"portals": 0, "mrkt": 0, "tonnel": 0, "deals": 0}
 
-HELP = """<b>Gift Sniper</b> — ищу NFT-подарки на Portals и Tonnel, выставленные заметно ниже рынка.
+HELP = """<b>Gift Sniper</b> — ищу NFT-подарки на Portals, MRKT и Tonnel, выставленные заметно ниже рынка.
 
 /settings — текущие настройки
 /discount 15 — мин. скидка к следующему лоту, %
 /profit 0.5 — мин. профит при перепродаже, TON
 /maxprice 50 — макс. цена, TON (0 — без лимита)
 /collections Plush Pepe, Durov's Cap — следить только за ними (пусто — все)
-/markets portals tonnel — какие маркеты смотреть
+/markets portals mrkt — какие маркеты смотреть (portals, mrkt, tonnel)
 
 <b>Редкие атрибуты по флору</b>
 /tol 10 — «по флору» = не дороже флора коллекции на X%
@@ -126,9 +127,9 @@ async def collections(m: Message, command: CommandObject):
 
 @dp.message(Command("markets"))
 async def markets_cmd(m: Message, command: CommandObject):
-    ms = [x for x in (command.args or "").lower().split() if x in ("portals", "tonnel")]
+    ms = [x for x in (command.args or "").lower().split() if x in MARKETS]
     if not ms:
-        return await m.answer("Пример: /markets portals tonnel")
+        return await m.answer("Пример: /markets portals mrkt")
     store.user(m.from_user.id)["markets"] = ms; store.save()
     await m.answer("✅ Маркеты: " + ", ".join(ms))
 
@@ -143,6 +144,7 @@ async def pause(m: Message, command: CommandObject):
 async def status(m: Message):
     await m.answer(
         f"Portals: {'вкл' if config.PORTALS_AUTH else 'нет токена'}, лотов в последнем проходе: {last_stats['portals']}\n"
+        f"MRKT: {'вкл' if config.MRKT_AUTH else 'нет токена'}, лотов: {last_stats['mrkt']}\n"
         f"Tonnel: {'вкл' if config.TONNEL_AUTH else 'нет токена'}, лотов: {last_stats['tonnel']}\n"
         f"Подходящих лотов (по всем юзерам): {last_stats['deals']}\nИнтервал: {config.POLL_INTERVAL} c"
     )
@@ -172,20 +174,22 @@ async def collect() -> list:
     # если кто-то следит за всеми коллекциями — плюс общий поток самых дешёвых
     if any(not u.get("collections") for u in active) or not groups:
         groups.insert(0, None)
-    listings, pc, tc = [], 0, 0
+    listings, counts = [], dict.fromkeys(MARKETS, 0)
     for g in groups:
         tasks = []
         if config.PORTALS_AUTH:
             tasks.append(portals.fetch(config.PORTALS_AUTH, config.FETCH_LIMIT, g))
+        if config.MRKT_AUTH:
+            tasks.append(mrkt.fetch(config.MRKT_AUTH, config.FETCH_LIMIT, g))
         if config.TONNEL_AUTH:
             tasks.append(tonnel.fetch(config.TONNEL_AUTH, config.FETCH_LIMIT, config.TONNEL_BUY_FEE, g))
         for res in await asyncio.gather(*tasks, return_exceptions=True):
             if isinstance(res, Exception):
                 log.warning("fetch error: %r", res); continue
             listings += res
-            pc += sum(l.market == "portals" for l in res)
-            tc += sum(l.market == "tonnel" for l in res)
-    last_stats.update(portals=pc, tonnel=tc)
+            for l in res:
+                counts[l.market] += 1
+    last_stats.update(counts)
     return listings
 
 

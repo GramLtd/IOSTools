@@ -9,8 +9,8 @@ import config
 import traits
 from markets import Listing
 
-SELL_FEE = {"portals": config.PORTALS_SELL_FEE, "tonnel": config.TONNEL_SELL_FEE}
-MK = {"portals": "Portals", "tonnel": "Tonnel"}
+SELL_FEE = {"portals": config.PORTALS_SELL_FEE, "tonnel": config.TONNEL_SELL_FEE, "mrkt": config.MRKT_SELL_FEE}
+MK = {"portals": "Portals", "tonnel": "Tonnel", "mrkt": "MRKT"}
 
 
 @dataclass

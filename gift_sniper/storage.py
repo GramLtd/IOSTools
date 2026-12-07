@@ -9,7 +9,7 @@ DEFAULTS = {
     "min_profit": 0.5,      # TON
     "max_price": 0.0,       # 0 = без лимита
     "collections": [],      # пусто = все
-    "markets": ["portals", "tonnel"],
+    "markets": ["portals", "mrkt", "tonnel"],
     # редкие атрибуты по флору
     "floor_tol": 10.0,      # насколько % выше флора коллекции ещё считаем «по флору»
     "black": True,          # чёрный фон

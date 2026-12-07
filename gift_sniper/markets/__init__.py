@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Listing:
-    market: str          # "portals" | "tonnel"
+    market: str          # "portals" | "tonnel" | "mrkt"
     lot_id: str          # уникальный id лота на маркете
     collection: str      # "Plush Pepe"
     number: int | None   # номер гифта
@@ -28,6 +28,8 @@ class Listing:
     def market_link(self) -> str:
         if self.market == "portals":
             return "https://t.me/portals/market"
+        if self.market == "mrkt":
+            return "https://t.me/mrkt/app"
         return "https://t.me/tonnel_network_bot/gifts"
 
 
