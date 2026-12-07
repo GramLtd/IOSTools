@@ -7,7 +7,7 @@ from aiogram.filters import Command, CommandObject
 from aiogram.types import Message
 
 import config
-from analyzer import find_deals, fmt, matches
+from analyzer import find_deals, fmt, reasons
 from markets import portals, tonnel
 from storage import Storage
 
@@ -26,6 +26,15 @@ HELP = """<b>Gift Sniper</b> — ищу NFT-подарки на Portals и Tonne
 /maxprice 50 — макс. цена, TON (0 — без лимита)
 /collections Plush Pepe, Durov's Cap — следить только за ними (пусто — все)
 /markets portals tonnel — какие маркеты смотреть
+
+<b>Редкие атрибуты по флору</b>
+/tol 10 — «по флору» = не дороже флора коллекции на X%
+/black on|off — чёрный фон по флору
+/mono on|off — монохром (цвет фона = цвет модели) по флору
+/rare 1 — модель с редкостью ≤ X% по флору (0 — выкл)
+/combo add Plush Pepe | Amalgam | Onyx Black | * — своё сочетание (коллекция | модель | фон | узор, * — любое)
+/combo list, /combo del 1
+
 /top — лучшие лоты прямо сейчас
 /pause, /resume — выкл/вкл уведомления
 /status — состояние парсеров"""
@@ -51,7 +60,10 @@ async def settings(m: Message):
         f"Уведомления: {'✅' if u['active'] else '⏸'}\n"
         f"Мин. скидка: {u['min_discount']}%\nМин. профит: {u['min_profit']} TON\n"
         f"Макс. цена: {u['max_price'] or '∞'} TON\n"
-        f"Коллекции: {', '.join(u['collections']) or 'все'}\nМаркеты: {', '.join(u['markets'])}"
+        f"Коллекции: {', '.join(u['collections']) or 'все'}\nМаркеты: {', '.join(u['markets'])}\n\n"
+        f"По флору (+{u['floor_tol']}%): чёрный фон {'✅' if u['black'] else '❌'}, "
+        f"монохром {'✅' if u['mono'] else '❌'}, редкая модель ≤{u['rare_model'] or '—'}%\n"
+        f"Комбо: {len(u['combos'])}"
     )
 
 
@@ -70,6 +82,39 @@ def _num_cmd(field):
 dp.message.register(_num_cmd("min_discount"), Command("discount"))
 dp.message.register(_num_cmd("min_profit"), Command("profit"))
 dp.message.register(_num_cmd("max_price"), Command("maxprice"))
+dp.message.register(_num_cmd("floor_tol"), Command("tol"))
+dp.message.register(_num_cmd("rare_model"), Command("rare"))
+
+
+@dp.message(Command("black", "mono"))
+async def toggle(m: Message, command: CommandObject):
+    arg = (command.args or "").strip().lower()
+    if arg not in ("on", "off"):
+        return await m.answer(f"Пример: /{command.command} on")
+    store.user(m.from_user.id)[command.command] = arg == "on"; store.save()
+    await m.answer("✅ Сохранено")
+
+
+def _combo_str(c):
+    return " | ".join(c.get(k) or "*" for k in ("collection", "model", "backdrop", "symbol"))
+
+
+@dp.message(Command("combo"))
+async def combo(m: Message, command: CommandObject):
+    u = store.user(m.from_user.id)
+    action, _, rest = (command.args or "list").strip().partition(" ")
+    if action == "add":
+        parts = [p.strip() for p in rest.split("|")] + ["*"] * 4
+        if all(p in ("", "*") for p in parts[:4]):
+            return await m.answer("Пример: /combo add Plush Pepe | * | Onyx Black | *")
+        u["combos"].append(dict(zip(("collection", "model", "backdrop", "symbol"), parts[:4])))
+    elif action == "del":
+        try:
+            u["combos"].pop(int(rest) - 1)
+        except (ValueError, IndexError):
+            return await m.answer("Неверный номер")
+    store.save()
+    await m.answer("\n".join(f"{i}. {_combo_str(c)}" for i, c in enumerate(u["combos"], 1)) or "Комбо нет")
 
 
 @dp.message(Command("collections"))
@@ -99,30 +144,34 @@ async def status(m: Message):
     await m.answer(
         f"Portals: {'вкл' if config.PORTALS_AUTH else 'нет токена'}, лотов в последнем проходе: {last_stats['portals']}\n"
         f"Tonnel: {'вкл' if config.TONNEL_AUTH else 'нет токена'}, лотов: {last_stats['tonnel']}\n"
-        f"Найдено сделок: {last_stats['deals']}\nИнтервал: {config.POLL_INTERVAL} c"
+        f"Подходящих лотов (по всем юзерам): {last_stats['deals']}\nИнтервал: {config.POLL_INTERVAL} c"
     )
 
 
 @dp.message(Command("top"))
 async def top(m: Message):
     u = store.user(m.from_user.id)
-    deals = [d for d in last_deals if matches(d, {**u, "min_discount": 0, "min_profit": -1e9})][:5]
-    if not deals:
-        return await m.answer("Пока пусто — подожди первый проход парсера.")
-    for d in deals:
-        await m.answer(fmt(d), disable_web_page_preview=True)
+    found = [(d, r) for d in last_deals if (r := reasons(d, u))]
+    found.sort(key=lambda x: (-len(x[1]), -x[0].discount))
+    if not found:
+        return await m.answer("Сейчас подходящих лотов нет (или парсер ещё не прошёл).")
+    for d, r in found[:5]:
+        await m.answer(fmt(d, r), disable_web_page_preview=True)
 
 
 last_deals = []
 
 
 async def collect() -> list:
-    cols = sorted({c for u in store.users.values() if u.get("active") for c in u.get("collections", [])})
-    # если хоть кто-то следит за всеми коллекциями — берём общий поток
-    if any(u.get("active") and not u.get("collections") for u in store.users.values()) or not cols:
-        groups = [None]
-    else:
-        groups = [[c] for c in cols]
+    active = [u for u in store.users.values() if u.get("active")]
+    cols = set(config.WATCH_COLLECTIONS)
+    for u in active:
+        cols.update(u.get("collections", []))
+        cols.update(c["collection"] for c in u.get("combos", []) if c.get("collection") not in (None, "", "*"))
+    groups = [[c] for c in sorted(cols)]
+    # если кто-то следит за всеми коллекциями — плюс общий поток самых дешёвых
+    if any(not u.get("collections") for u in active) or not groups:
+        groups.insert(0, None)
     listings, pc, tc = [], 0, 0
     for g in groups:
         tasks = []
@@ -146,18 +195,21 @@ async def monitor(bot: Bot):
         try:
             listings = await collect()
             last_deals = find_deals(listings)
-            last_stats["deals"] = len(last_deals)
+            last_stats["deals"] = 0
             for d in last_deals:
-                key = d.listing.key
-                if store.seen.get(key) == d.listing.price:
-                    continue
-                store.seen[key] = d.listing.price
-                for uid, u in store.users.items():
-                    if u.get("active") and matches(d, store.user(int(uid))):
-                        try:
-                            await bot.send_message(int(uid), fmt(d), disable_web_page_preview=True)
-                        except Exception as e:
-                            log.warning("send %s: %r", uid, e)
+                for uid in list(store.users):
+                    u = store.user(int(uid))
+                    if not u["active"] or not (why := reasons(d, u)):
+                        continue
+                    last_stats["deals"] += 1
+                    seen_key = f"{uid}:{d.listing.key}"
+                    if store.seen.get(seen_key) == d.listing.price:
+                        continue
+                    store.seen[seen_key] = d.listing.price
+                    try:
+                        await bot.send_message(int(uid), fmt(d, why), disable_web_page_preview=True)
+                    except Exception as e:
+                        log.warning("send %s: %r", uid, e)
             store.save()
         except Exception:
             log.exception("monitor loop")

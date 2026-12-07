@@ -10,6 +10,12 @@ DEFAULTS = {
     "max_price": 0.0,       # 0 = без лимита
     "collections": [],      # пусто = все
     "markets": ["portals", "tonnel"],
+    # редкие атрибуты по флору
+    "floor_tol": 10.0,      # насколько % выше флора коллекции ещё считаем «по флору»
+    "black": True,          # чёрный фон
+    "mono": True,           # монохром (цвет фона = цвет модели)
+    "rare_model": 1.0,      # модель с редкостью <= X% (0 — выкл)
+    "combos": [],           # свои сочетания {collection, model, backdrop, symbol}
 }
 
 

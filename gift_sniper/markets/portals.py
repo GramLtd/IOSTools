@@ -17,6 +17,13 @@ def _attr(item, kind):
     return ""
 
 
+def _rar(item, kind):
+    for a in item.get("attributes") or []:
+        if a.get("type") == kind and a.get("rarity_per_mille") is not None:
+            return float(a["rarity_per_mille"]) / 10
+    return None
+
+
 async def fetch(auth: str, limit: int, collections: list[str] | None = None) -> list[Listing]:
     url = f"{API}/nfts/search?offset=0&limit={limit}&sort_by=price+asc&status=listed"
     if collections:
@@ -43,6 +50,9 @@ async def fetch(auth: str, limit: int, collections: list[str] | None = None) -> 
                 backdrop=_attr(it, "backdrop"),
                 symbol=_attr(it, "symbol"),
                 price=float(it["price"]),
+                model_rarity=_rar(it, "model"),
+                backdrop_rarity=_rar(it, "backdrop"),
+                symbol_rarity=_rar(it, "symbol"),
             ))
         except (KeyError, TypeError, ValueError):
             continue

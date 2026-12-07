@@ -18,3 +18,5 @@ TONNEL_BUY_FEE = _f("TONNEL_BUY_FEE", 0.10)
 PORTALS_SELL_FEE = _f("PORTALS_SELL_FEE", 0.05)
 TONNEL_SELL_FEE = _f("TONNEL_SELL_FEE", 0.06)
 STATE_FILE = os.getenv("STATE_FILE", "state.json")
+# Коллекции, которые парсятся всегда (через запятую), чтобы флор и редкие лоты были точными
+WATCH_COLLECTIONS = [c.strip() for c in os.getenv("WATCH_COLLECTIONS", "").split(",") if c.strip()]

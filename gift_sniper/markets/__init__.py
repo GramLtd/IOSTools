@@ -11,6 +11,9 @@ class Listing:
     backdrop: str = ""
     symbol: str = ""
     price: float = 0.0   # итоговая цена для покупателя в TON (с комиссией)
+    model_rarity: float | None = None     # % гифтов коллекции с этой моделью
+    backdrop_rarity: float | None = None
+    symbol_rarity: float | None = None
 
     @property
     def key(self) -> str:
@@ -26,3 +29,15 @@ class Listing:
         if self.market == "portals":
             return "https://t.me/portals/market"
         return "https://t.me/tonnel_network_bot/gifts"
+
+
+def split_rarity(raw: str) -> tuple[str, float | None]:
+    """'Amalgam (0.5%)' -> ('Amalgam', 0.5)"""
+    raw = raw or ""
+    if raw.endswith("%)") and " (" in raw:
+        name, _, r = raw.rpartition(" (")
+        try:
+            return name, float(r[:-2])
+        except ValueError:
+            return name, None
+    return raw, None

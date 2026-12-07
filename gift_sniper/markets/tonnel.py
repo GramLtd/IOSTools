@@ -4,7 +4,7 @@ import logging
 
 from curl_cffi.requests import AsyncSession
 
-from . import Listing
+from . import Listing, split_rarity
 
 log = logging.getLogger(__name__)
 API = "https://gifts2.tonnel.network/api/pageGifts"
@@ -41,14 +41,16 @@ async def fetch(auth: str, limit: int, buy_fee: float, collections: list[str] | 
                     name = it.get("name", "")
                     if collections and name not in collections:
                         continue
+                    model, mr = split_rarity(it.get("model"))
+                    backdrop, br = split_rarity(it.get("backdrop"))
+                    symbol, sr = split_rarity(it.get("symbol"))
                     out.append(Listing(
                         market="tonnel",
                         lot_id=str(it["gift_id"]),
                         collection=name,
                         number=it.get("gift_num"),
-                        model=(it.get("model") or "").split(" (")[0],
-                        backdrop=(it.get("backdrop") or "").split(" (")[0],
-                        symbol=(it.get("symbol") or "").split(" (")[0],
+                        model=model, backdrop=backdrop, symbol=symbol,
+                        model_rarity=mr, backdrop_rarity=br, symbol_rarity=sr,
                         price=round(float(it["price"]) * (1 + buy_fee), 3),
                     ))
                 except (KeyError, TypeError, ValueError):
