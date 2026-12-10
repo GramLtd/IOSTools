@@ -87,18 +87,76 @@ html,body{height:100%;overflow:hidden;background:#000;font-family:-apple-system,
 .respring{position:absolute;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
 .respring.on{opacity:1;pointer-events:auto}
 .spinner{width:36px;height:36px;border:3px solid #444;border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+
+.toast{opacity:0}.toast.show{opacity:1}
+#home{overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 190px)!important;scrollbar-width:none}#home::-webkit-scrollbar{display:none}
+.search,.dock,.homebar{position:fixed}@media(min-width:700px){.search,.dock,.homebar{position:absolute}}
+.music .tt,.music .ar{padding-right:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ===== v2: iOS-фидельность ===== */
+#home{padding:calc(env(safe-area-inset-top) + 58px) 5.5vw 0}
+@media(min-width:700px){#home{padding-left:22px;padding-right:22px}}
+.grid{gap:3.2vh 0;grid-template-columns:repeat(var(--cols),minmax(0,1fr));justify-items:center}
+.ic{width:var(--isz);height:var(--isz);border-radius:calc(var(--isz)*.2237);box-shadow:0 1px 1px #0002,0 6px 14px #0003;overflow:visible;font-size:calc(var(--isz)*.5)}
+.ic::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,#fff6 0%,#fff0 38%,#0000 70%,#0002);box-shadow:inset 0 1px 1px #fff8,inset 0 -1px 1px #0002;pointer-events:none}
+.ic img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
+.ic svg{width:100%;height:100%;border-radius:inherit}
+.rounded .ic{border-radius:50%}
+.ic .badge{top:calc(var(--isz)*-.1);right:calc(var(--isz)*-.14);font-size:calc(var(--isz)*.26);height:calc(var(--isz)*.36);min-width:calc(var(--isz)*.36);border-radius:99px;padding:0 .35em;font-weight:500;z-index:2;box-shadow:0 1px 3px #0003}
+.lbl{font-size:12px;font-weight:500;letter-spacing:.1px;text-shadow:0 1px 4px #0006}
+.widgets{display:grid;grid-template-columns:1fr 1fr;gap:5.5vw;margin-bottom:4.2vh}
+@media(min-width:700px){.widgets{gap:22px}}
+.wg{aspect-ratio:1;border-radius:24px;overflow:hidden;position:relative;background:#1c1c1ecc;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:0 6px 18px #0004,inset 0 0 0 .5px #fff3;cursor:pointer}
+.wg .ph{position:absolute;inset:0;background-size:cover;background-position:center}
+.wg .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:13px;color:#fffb}
+.music{padding:12px 13px;display:flex;flex-direction:column}
+.music .art{width:58%;aspect-ratio:1;border-radius:9px;background-size:cover;background-position:center;box-shadow:0 3px 10px #0006}
+.music .tt{margin-top:auto;font-size:15px;font-weight:600}
+.music .ar{font-size:14px;color:#fff9}
+.music .pp{position:absolute;right:12px;bottom:14px;width:42px;height:42px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:16px}
+.music .pp b{display:flex;gap:4px}.music .pp b i{width:5px;height:16px;background:#000;border-radius:2px}
+.search{background:#2c2c2ecc;bottom:calc(env(safe-area-inset-bottom) + 122px);padding:7px 16px;border-radius:20px;font-size:15px;font-weight:500;display:flex;gap:6px;align-items:center}
+.dock{height:auto;padding:14px 16px;left:10px;right:10px;border-radius:38px;background:#ffffff26;backdrop-filter:blur(40px) saturate(1.8);-webkit-backdrop-filter:blur(40px) saturate(1.8);box-shadow:inset 0 0 0 .5px #fff4;display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+.status{font-size:17px;padding-left:34px;padding-right:30px}
+.status svg{height:12px;fill:currentColor;vertical-align:middle}
+.sticons{display:flex;gap:6px;align-items:center}
+.batt i{width:27px;height:13px;border-radius:4.3px;border-width:1px;opacity:.5}
+.batt i::after{inset:1.5px;right:var(--bfill,4px);opacity:1;background:currentColor}
+.batt{position:relative}
+.batt span{font-size:12px;font-weight:700}
+
+/* ===== v3: анимации в духе iOS ===== */
+#win{transition:transform .5s cubic-bezier(.32,.72,0,1),border-radius .5s cubic-bezier(.32,.72,0,1),opacity .18s;transform-origin:var(--ox,50%) var(--oy,50%);transform:translate(var(--tx,0),var(--ty,0)) scale(var(--sc,.2));opacity:0}
+#win.open{transform:none;opacity:1;transition:transform .55s cubic-bezier(.32,.72,0,1),border-radius .55s cubic-bezier(.32,.72,0,1),opacity .12s}
+#home{transition:transform .55s cubic-bezier(.32,.72,0,1),filter .55s,opacity .4s}
+#phone.appopen #home{transform:scale(.92);filter:blur(6px)}
+#phone.locked #home{transform:scale(1.12);filter:blur(14px);opacity:.4}
+#lock{transition:transform .55s cubic-bezier(.32,.72,0,1),opacity .45s}
+#lock.hide{transform:translateY(-100%);opacity:1}
+.app.launch .ic{transform:scale(1.08);transition:transform .2s}
+.editing .app .ic{animation:jig .26s ease-in-out infinite alternate}
+.editing .app:nth-child(2n) .ic{animation-delay:-.13s}
+@keyframes jig{from{transform:rotate(-1.6deg) translateY(.5px)}to{transform:rotate(1.6deg) translateY(-.5px)}}
+.editing .ic .badge{display:none}
+.minus{display:none;position:absolute;top:-7px;left:-7px;width:22px;height:22px;border-radius:50%;background:#8e8e93e6;color:#000;font-weight:700;align-items:center;justify-content:center;z-index:3;font-size:18px;line-height:1}
+.editing .minus{display:flex}
+.donebtn{display:none;position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 52px);z-index:55;background:#ffffff40;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:6px 14px;border-radius:16px;font-weight:600;font-size:15px}
+.editing .donebtn{display:block}
+.grid .app{animation:pop .5s cubic-bezier(.32,.72,0,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
 </style>
 </head>
 <body>
 <div id="phone">
   <div class="island" id="island"></div>
-  <div class="status" id="status"><span id="sclock">9:41</span><span><span id="carrier"></span> 📶 <span class="batt"><span id="bpct"></span><i></i></span></span></div>
+  <div class="status" id="status"><span id="sclock">9:41</span><span class="sticons"><span id="carrier" style="font-size:14px"></span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .6C5.2.6 2.7 1.7.8 3.5L2 4.7a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 4c-1.8 0-3.5.7-4.8 1.9l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.4c-.5 0-1 .2-1.3.5L8 11.4l1.3-1.8c-.3-.3-.8-.5-1.3-.5z"/></svg><span class="batt"><span id="bpct"></span><i></i></span></span></div>
 
   <div id="home" class="layer">
+    <div class="widgets"><div class="wg" id="wphoto"></div><div class="wg music" id="wmusic"></div></div>
     <div class="grid" id="grid"></div>
-    <div class="search">🔍 Поиск</div>
+    <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Поиск</div>
     <div class="dock" id="dock"></div>
     <div class="homebar"></div>
+    <div class="donebtn" id="done">Готово</div>
   </div>
 
   <div id="lock" class="layer">
@@ -124,7 +182,8 @@ const WALLS=[
  "linear-gradient(160deg,#ff9a8b,#ff6a88 55%,#ff99ac)",
  "linear-gradient(160deg,#134e5e,#71b280)",
  "radial-gradient(circle at 30% 20%,#fceabb,#f8b500 40%,#c0392b)",
- "linear-gradient(160deg,#000,#434343)"
+ "linear-gradient(160deg,#000,#434343)",
+ "radial-gradient(120% 80% at 50% 110%,#8a817c,#3a3a3c 55%,#1c1c1e)"
 ];
 const TWEAKS={
  batterypct:{name:"BatteryPercent",desc:"Процент заряда в статус-баре",icon:"🔋",repo:"PhoneSim Repo",size:"24 КБ"},
@@ -140,52 +199,87 @@ const TWEAKS={
  nobadges:{name:"NoBadges",desc:"Убрать красные бейджи уведомлений",icon:"🔕",repo:"Community",size:"10 КБ"},
  grayscale:{name:"Noir",desc:"Чёрно-белый режим всего экрана",icon:"🎞️",repo:"Fun Repo",size:"14 КБ"}
 };
-const def={jb:false,installed:{},enabled:{},wall:0,carrierText:"PhoneSim",repos:["PhoneSim Repo","Community"]};
+const def={jb:false,installed:{},enabled:{},wall:6,carrierText:"PhoneSim",repos:["PhoneSim Repo","Community"]};
 let S=Object.assign({},def,JSON.parse(localStorage.getItem("phonesim")||"{}"));
 const save=()=>localStorage.setItem("phonesim",JSON.stringify(S));
 const on=k=>S.jb&&S.installed[k]&&S.enabled[k]!==false;
 const $=id=>document.getElementById(id);
 
-const APPS=[
- {id:"settings",n:"Настройки",e:"⚙️",bg:"linear-gradient(#8e8e93,#636366)"},
- {id:"safari",n:"Safari",e:"🧭",bg:"linear-gradient(#fff,#e5e5ea)"},
- {id:"photos",n:"Фото",e:"🌸",bg:"#fff"},
- {id:"camera",n:"Камера",e:"📷",bg:"linear-gradient(#d1d1d6,#8e8e93)"},
- {id:"calc",n:"Калькулятор",e:"🧮",bg:"#1c1c1e"},
- {id:"clock",n:"Часы",e:"⏰",bg:"#000"},
- {id:"weather",n:"Погода",e:"⛅",bg:"linear-gradient(#4facfe,#00f2fe)"},
- {id:"notes",n:"Заметки",e:"📝",bg:"linear-gradient(#fff 30%,#ffd60a 30%)",b:2},
- {id:"jb",n:"palera17n",e:"🔓",bg:"linear-gradient(135deg,#af52de,#ff2d55)"},
- {id:"music",n:"Музыка",e:"🎵",bg:"linear-gradient(#fc5c7d,#fa2d48)"},
- {id:"maps",n:"Карты",e:"🗺️",bg:"linear-gradient(#a8e063,#56ab2f)"},
- {id:"appstore",n:"App Store",e:"🅰️",bg:"linear-gradient(#1ac8fc,#1a74e8)",b:4},
-];
-const STORE={id:"store",n:"Bazaar",e:"📦",bg:"linear-gradient(135deg,#0a84ff,#5e5ce6)"};
-const DOCK=[
- {id:"phone",n:"Телефон",e:"📞",bg:"linear-gradient(#5ef777,#28c840)"},
- {id:"msg",n:"Сообщения",e:"💬",bg:"linear-gradient(#5ef777,#28c840)",b:3},
- {id:"mail",n:"Почта",e:"✉️",bg:"linear-gradient(#1ac8fc,#1a74e8)",b:12},
- {id:"safari2",n:"Safari",e:"🧭",bg:"linear-gradient(#fff,#e5e5ea)"},
-];
 
+// Оригинальные векторные иконки (нарисованы с нуля, без чужих логотипов)
+const G=(c1,c2)=>`linear-gradient(180deg,${c1},${c2})`;
+const svg=(inner,bg)=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="g${Math.random().toString(36).slice(2)}"/></defs>${bg?`<rect width="100" height="100" fill="${bg}"/>`:""}${inner}</svg>`;
+const ICONS={
+ calendar:()=>{const d=new Date();return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><text x="50" y="30" text-anchor="middle" font-size="17" font-weight="600" fill="#ff3b30" font-family="-apple-system,sans-serif">${d.toLocaleDateString("ru-RU",{weekday:"short"}).replace(".","")}</text><text x="50" y="82" text-anchor="middle" font-size="56" font-weight="300" fill="#111" font-family="-apple-system,sans-serif">${d.getDate()}</text></svg>`},
+ photos:()=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/>${["#ff9f0a","#ffd60a","#a2d94b","#30d158","#40c8e0","#0a84ff","#bf5af2","#ff375f"].map((c,i)=>`<ellipse cx="50" cy="31" rx="10.5" ry="17" fill="${c}" opacity=".82" transform="rotate(${i*45} 50 50)" style="mix-blend-mode:multiply"/>`).join("")}</svg>`,
+ camera:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="cm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5e5ea"/><stop offset="1" stop-color="#a1a1a6"/></linearGradient><radialGradient id="ln" cx=".4" cy=".35"><stop offset="0" stop-color="#7ab8ff"/><stop offset=".35" stop-color="#1a2a55"/><stop offset="1" stop-color="#05070d"/></radialGradient></defs><rect width="100" height="100" fill="url(#cm)"/><circle cx="50" cy="50" r="31" fill="#3a3a3c"/><circle cx="50" cy="50" r="25" fill="url(#ln)"/><ellipse cx="42" cy="40" rx="7" ry="4.5" fill="#fff" opacity=".7" transform="rotate(-30 42 40)"/></svg>`,
+ mail:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ac8fa"/><stop offset="1" stop-color="#0a6cff"/></linearGradient></defs><rect width="100" height="100" fill="url(#ml)"/><rect x="18" y="29" width="64" height="44" rx="6" fill="#fff"/><path d="M19 32l31 22 31-22" fill="none" stroke="#bcd6ff" stroke-width="3.5"/></svg>`,
+ store:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb7ff"/><stop offset="1" stop-color="#1366f0"/></linearGradient></defs><rect width="100" height="100" fill="url(#st)"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M50 22v38"/><path d="M31 46h38"/><path d="M36 60l-6 16M64 60l6 16" opacity=".9"/></g><circle cx="50" cy="66" r="5" fill="#fff"/></svg>`,
+ maps:()=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e9f6e2"/><path d="M0 70L100 30V58L0 100Z" fill="#7ed957"/><path d="M60 0h18L40 100H22Z" fill="#fff"/><path d="M0 22l40 6-8 72H0Z" fill="#ffd1e0"/><circle cx="56" cy="50" r="16" fill="#fff"/><circle cx="56" cy="50" r="12" fill="#0a84ff"/><path d="M56 41l6 15-6-3-6 3z" fill="#fff"/></svg>`,
+ settings:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7c7cc"/><stop offset="1" stop-color="#8e8e93"/></linearGradient></defs><rect width="100" height="100" fill="url(#se)"/><g fill="#636366"><circle cx="50" cy="50" r="33"/>${Array.from({length:36},(_,i)=>`<rect x="48.5" y="13" width="3" height="7" transform="rotate(${i*10} 50 50)"/>`).join("")}</g><circle cx="50" cy="50" r="27" fill="#d1d1d6"/><circle cx="50" cy="50" r="20" fill="#8e8e93"/><g stroke="#d1d1d6" stroke-width="5"><path d="M50 50V32M50 50l15.6 9M50 50l-15.6 9"/></g><circle cx="50" cy="50" r="7" fill="#d1d1d6"/></svg>`,
+ phone:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="phg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ef08a"/><stop offset="1" stop-color="#22c33f"/></linearGradient></defs><rect width="100" height="100" fill="url(#phg)"/><path d="M35 24c3-2 6 0 8 4l4 8c1 3 0 5-2 7l-3 2c2 6 8 12 14 14l2-3c2-2 4-3 7-2l8 4c4 2 6 5 4 8-3 6-8 9-14 8-17-3-31-17-34-34-1-6 2-12 6-16z" fill="#fff"/></svg>`,
+ messages:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="msg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ef08a"/><stop offset="1" stop-color="#22c33f"/></linearGradient></defs><rect width="100" height="100" fill="url(#msg)"/><ellipse cx="50" cy="47" rx="31" ry="25" fill="#fff"/><path d="M27 62c-1 6-4 10-8 13 7 0 13-2 17-6z" fill="#fff"/></svg>`,
+ safari:()=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><defs><radialGradient id="sf"><stop offset="0" stop-color="#62d3ff"/><stop offset="1" stop-color="#1673f0"/></radialGradient></defs><circle cx="50" cy="50" r="38" fill="url(#sf)"/>${Array.from({length:48},(_,i)=>`<rect x="49.5" y="14" width="1" height="${i%4?3:6}" fill="#fff" transform="rotate(${i*7.5} 50 50)"/>`).join("")}<path d="M50 50L70 30 56 56z" fill="#ff3b30"/><path d="M50 50L30 70 44 44z" fill="#fff"/></svg>`,
+ music:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="mu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a7d"/><stop offset="1" stop-color="#fa233b"/></linearGradient></defs><rect width="100" height="100" fill="url(#mu)"/><path d="M40 28l32-7v40a9 8 0 1 1-6-7.5V34l-20 4.5V68a9 8 0 1 1-6-7.5z" fill="#fff"/></svg>`,
+ notes:()=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><rect width="100" height="26" fill="#ffd60a"/>${[44,58,72,86].map(y=>`<path d="M14 ${y}H86" stroke="#d1d1d6" stroke-width="2"/>`).join("")}</svg>`,
+ calc:()=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1c1c1e"/>${[[30,30,"#a5a5a5"],[50,30,"#a5a5a5"],[70,30,"#ff9f0a"],[30,50,"#505050"],[50,50,"#505050"],[70,50,"#ff9f0a"],[30,70,"#505050"],[50,70,"#505050"],[70,70,"#ff9f0a"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="8" fill="${c}"/>`).join("")}</svg>`,
+ clock:()=>{const d=new Date(),h=(d.getHours()%12+d.getMinutes()/60)*30,m=d.getMinutes()*6;return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#000"/><circle cx="50" cy="50" r="40" fill="#fff"/>${Array.from({length:12},(_,i)=>`<text x="50" y="22" text-anchor="middle" font-size="9" font-family="-apple-system" transform="rotate(${i*30} 50 50)">${i||12}</text>`).join("")}<path d="M50 50L50 30" stroke="#000" stroke-width="4" stroke-linecap="round" transform="rotate(${h} 50 50)"/><path d="M50 50L50 18" stroke="#000" stroke-width="3" stroke-linecap="round" transform="rotate(${m} 50 50)"/><circle cx="50" cy="50" r="3" fill="#ff9500"/></svg>`},
+ weather:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="we" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d8cff"/><stop offset="1" stop-color="#7cc8ff"/></linearGradient></defs><rect width="100" height="100" fill="url(#we)"/><circle cx="40" cy="40" r="15" fill="#ffd60a"/><path d="M32 72h40a12 12 0 0 0 0-24 16 16 0 0 0-30 4 10 10 0 0 0-10 20z" fill="#fff"/></svg>`,
+ jb:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="jbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#af52de"/><stop offset="1" stop-color="#ff2d55"/></linearGradient></defs><rect width="100" height="100" fill="url(#jbg)"/><rect x="30" y="47" width="40" height="30" rx="6" fill="#fff"/><path d="M38 47V36a12 12 0 0 1 23-4" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>`,
+ bazaar:()=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="bz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="100" height="100" fill="url(#bz)"/><path d="M50 22l26 13v30L50 78 24 65V35z" fill="#fff" opacity=".95"/><path d="M24 35l26 13 26-13M50 48v30" fill="none" stroke="#5e5ce6" stroke-width="3"/></svg>`,
+};
+const APPS=[
+ {id:"calendar",n:"Календарь"},{id:"photos",n:"Фото"},{id:"camera",n:"Камера"},{id:"mail",n:"Почта",b:1658},
+ {id:"store",n:"App Store",ic:"store"},{id:"maps",n:"Карты"},{id:"jb",n:"palera17n"},{id:"settings",n:"Настройки",b:1},
+ {id:"weather",n:"Погода"},{id:"notes",n:"Заметки"},{id:"calc",n:"Калькулятор"},{id:"clock",n:"Часы"},
+];
+const STORE={id:"bazaar",n:"Bazaar"};
+const DOCK=[{id:"phone",n:"Телефон",b:"19+"},{id:"safari",n:"Safari"},{id:"messages",n:"Сообщения",b:33},{id:"music",n:"Музыка"}];
+const allApps=()=>[...APPS,...(S.jb?[STORE]:[]),...(S.custom||[])];
 function icon(a){
- const b=a.b&&!on("nobadges")?`<span class="badge">${a.b}</span>`:"";
- return `<div class="app" data-id="${a.id}"><div class="ic" style="background:${a.bg}">${a.e}${b}</div><div class="lbl">${a.n}</div></div>`;
+ const b=a.b&&!on("nobadges")?`<span class="badge">${typeof a.b=="number"?a.b.toLocaleString("pt-BR"):a.b}</span>`:"";
+ const ov=(S.iconOv||{})[a.id];const art=ov?`<img src="${ov}">`:a.img?`<img src="${a.img}">`:(ICONS[a.ic||a.id]||(()=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#8e8e93"/></svg>`))();
+ return `<div class="app" data-id="${a.id}"><div class="ic"><span class="minus">−</span>${art}${b}</div><div class="lbl">${a.n}</div></div>`;
 }
+function widgets(){
+ const ph=$("wphoto");
+ ph.innerHTML=S.photo?`<div class="ph" style="background-image:url(${S.photo})"></div>`:`<div class="empty"><div style="font-size:34px">🖼️</div>Коснитесь, чтобы<br>выбрать фото</div>`;
+ ph.onclick=()=>pick(d=>{S.photo=d;save();render()});
+ const m=S.music||{t:"Название трека",a:"Исполнитель"};
+ $("wmusic").innerHTML=`<div class="art" style="background:${m.art?`url(${m.art}) center/cover`:"linear-gradient(135deg,#444,#111)"}"></div><div class="tt">${m.t}</div><div class="ar">${m.a}</div><div class="pp"><b><i></i><i></i></b></div>`;
+ $("wmusic").onclick=()=>{const t=prompt("Название трека",m.t);if(t==null)return;const a=prompt("Исполнитель",m.a)||m.a;
+  if(confirm("Выбрать обложку?"))pick(d=>{S.music={t,a,art:d};save();render()});else{S.music={t,a,art:m.art};save();render()}};
+}
+function pick(cb){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const f=i.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,700/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.85))};img.src=r.result};r.readAsDataURL(f)};i.click()}
 function render(){
- const p=$("phone");
- p.style.setProperty("--wall",WALLS[S.wall]);
- p.style.setProperty("--cols",on("fivecols")?5:4);
- p.style.setProperty("--rad",on("roundicons")?"50%":"14px");
- p.className=[on("nolabels")&&"nolabels",on("rainbowdock")&&"rainbow",on("darkmode")&&"darkmode",on("wiggle")&&"wiggle",on("spin")&&"spin"].filter(Boolean).join(" ");
+ const p=$("phone"),w=Math.min(innerWidth,390);
+ p.style.setProperty("--wall",S.wallImg?`url(${S.wallImg})`:WALLS[S.wall]);
+ const cols=on("fivecols")?5:4;
+ p.style.setProperty("--cols",cols);
+ p.style.setProperty("--isz",Math.round(w*(cols==5?.16:.195))+"px");
+ p.className=[on("nolabels")&&"nolabels",on("rainbowdock")&&"rainbow",on("darkmode")&&"darkmode",on("wiggle")&&"wiggle",on("spin")&&"spin",on("roundicons")&&"rounded"].filter(Boolean).join(" ");
  p.style.filter=on("grayscale")?"grayscale(1)":"";
- const apps=S.jb?[...APPS,STORE]:APPS;
- $("grid").innerHTML=apps.map(icon).join("");
+ $("grid").innerHTML=allApps().map(icon).join("");
  $("dock").innerHTML=DOCK.map(icon).join("");
  $("carrier").textContent=on("carrier")?S.carrierText:"";
  $("bpct").textContent=on("batterypct")?"87":"";
- document.querySelectorAll(".app").forEach(el=>el.onclick=()=>openApp(el.dataset.id));
+ widgets();
+ document.querySelectorAll(".app").forEach(el=>{el.onclick=e=>{if(editing){if(e.target.classList.contains("minus"))removeApp(el.dataset.id);else changeIcon(el.dataset.id);return}openApp(el.dataset.id,el)};
+  let t;el.ontouchstart=el.onmousedown=()=>t=setTimeout(()=>editApp(el.dataset.id),650);el.ontouchend=el.onmouseup=el.ontouchmove=()=>clearTimeout(t)});
 }
+let editing=false;
+function setEdit(v){editing=v;$("phone").classList.toggle("editing",v);if(v)toast("Коснитесь иконки, чтобы заменить картинку; «−» — удалить")}
+function changeIcon(id){pick(d=>{S.iconOv={...(S.iconOv||{}),[id]:d};save();render()})}
+function removeApp(id){const c=(S.custom||[]).find(x=>x.id===id);if(c){S.custom=S.custom.filter(x=>x!==c)}else if(S.iconOv&&S.iconOv[id]){delete S.iconOv[id];toast("Иконка сброшена")}else{toast("Системное приложение нельзя удалить")}save();render()}
+function editApp(id){if(!editing)setEdit(true);return;
+ const c=(S.custom||[]).find(x=>x.id===id);
+ if(c){if(confirm(`Удалить «${c.n}»?`)){S.custom=S.custom.filter(x=>x!==c);save();render()}return}
+ if(confirm("Добавить своё приложение с собственной иконкой?"))addCustom();
+}
+function addCustom(){const n=prompt("Название приложения");if(!n)return;toast("Выберите картинку для иконки");
+ pick(d=>{S.custom=[...(S.custom||[]),{id:"c"+Date.now(),n:n.slice(0,14),img:d,b:+(prompt("Бейдж (число, можно пусто)")||0)||0}];save();render()})}
+window.addEventListener("resize",render);
 function tick(){
  const d=new Date(),t=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
  $("sclock").textContent=t;$("ltime").textContent=t;
@@ -195,29 +289,40 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");cle
 function islandPulse(txt){if(!on("island"))return;const i=$("island");i.textContent=txt;i.classList.add("big");setTimeout(()=>{i.classList.remove("big");i.textContent=""},1300)}
 function respring(cb){const r=$("respring");r.classList.add("on");closeApp();setTimeout(()=>{cb&&cb();save();render();r.classList.remove("on");toast("Respring выполнен")},1400)}
 
-$("lock").onclick=()=>$("lock").classList.add("hide");
+function unlock(){$("lock").classList.add("hide");$("phone").classList.remove("locked")}
+$("lock").onclick=unlock;
+$("done").onclick=()=>setEdit(false);
+$("phone").classList.add("locked");
+$("status").onclick=()=>{};
+document.addEventListener("keydown",e=>{if(e.key==="l"){$("lock").classList.remove("hide");$("phone").classList.add("locked")}});
 let ty=0;$("lock").addEventListener("touchstart",e=>ty=e.touches[0].clientY);
-$("lock").addEventListener("touchend",e=>{if(ty-e.changedTouches[0].clientY>40)$("lock").classList.add("hide")});
+$("lock").addEventListener("touchend",e=>{if(ty-e.changedTouches[0].clientY>40)unlock()});
 $("wclose").onclick=closeApp;
+{let sy=0;$("win").addEventListener("touchstart",e=>{sy=e.touches[0].clientY},{passive:true});$("win").addEventListener("touchend",e=>{const h=$("win").clientHeight;if(sy>h-60&&sy-e.changedTouches[0].clientY>60)closeApp()})}
 
-function openApp(id){
- const a=[...APPS,STORE,...DOCK].find(x=>x.id===id);
- islandPulse(a.e+"  "+a.n);
- const V=VIEWS[id]||VIEWS.generic;
+let lastIcon=null;
+function originFrom(el){const w=$("win"),P=$("phone").getBoundingClientRect();
+ if(el){const r=el.querySelector(".ic").getBoundingClientRect();w.style.setProperty("--ox",(r.left+r.width/2-P.left)+"px");w.style.setProperty("--oy",(r.top+r.height/2-P.top)+"px");w.style.setProperty("--sc",(r.width/P.width).toFixed(3));w.style.borderRadius="40px"}}
+function openApp(id,el){lastIcon=el||lastIcon;originFrom(el);$("phone").classList.add("appopen");
+ const a=[...allApps(),STORE,...DOCK].find(x=>x.id===id);
+ islandPulse(a.n);
+ const V=VIEWS[{bazaar:"store"}[id]||id]||VIEWS.generic;
  $("wtitle").textContent=a.n;
  $("status").classList.toggle("dark",!on("darkmode"));
  V($("wbody"),a);
  $("win").classList.add("open");
 }
-function closeApp(){$("win").classList.remove("open");$("status").classList.remove("dark")}
+function closeApp(){originFrom(lastIcon&&document.body.contains(lastIcon)?lastIcon:null);$("phone").classList.remove("appopen");$("win").classList.remove("open");$("status").classList.remove("dark")}
 
 const VIEWS={
- generic(b,a){b.innerHTML=`<div class="center" style="font-size:90px;padding-top:80px">${a.e}</div><p class="center" style="color:#8e8e93">«${a.n}» — демо-приложение симулятора.</p>`},
+ generic(b,a){b.innerHTML=`<div class="center" style="padding-top:80px"><div class="ic" style="--isz:110px;margin:auto">${a.img?`<img src="${a.img}">`:(ICONS[a.ic||a.id]||(()=>""))()}</div></div><p class="center" style="color:#8e8e93">«${a.n}» — демо-приложение симулятора.</p>`},
  settings(b){
   b.innerHTML=`
   <div class="group"><div class="row"><div class="si" style="background:#8e8e93;border-radius:50%;width:56px;height:56px;font-size:28px">👤</div><div class="t">Пользователь<small>Аккаунт, iCloud, медиаматериалы</small></div></div></div>
   <div class="group">
    <div class="row" id="s-wall"><div class="si" style="background:#32ade6">🖼️</div><div class="t">Обои</div><div class="v">›</div></div>
+   <div class="row" id="s-wallimg"><div class="si" style="background:#ff9500">📷</div><div class="t">Обои из своего фото</div><div class="v">›</div></div>
+   <div class="row" id="s-add"><div class="si" style="background:#34c759">＋</div><div class="t">Добавить приложение<small>Своя иконка и название</small></div><div class="v">›</div></div>
    <div class="row" id="s-about"><div class="si" style="background:#8e8e93">ℹ️</div><div class="t">Об этом устройстве</div><div class="v">›</div></div>
   </div>
   ${S.jb?`<div class="gtitle">Твики</div><div class="group">${Object.keys(S.installed).length?Object.keys(S.installed).map(k=>`<div class="row" data-tw="${k}"><div class="si" style="background:#5e5ce6">${TWEAKS[k].icon}</div><div class="t">${TWEAKS[k].name}</div><div class="sw ${S.enabled[k]!==false?"on":""}"></div></div>`).join(""):`<div class="row"><div class="t" style="color:#8e8e93">Твики не установлены</div></div>`}
@@ -227,8 +332,10 @@ const VIEWS={
   b.querySelectorAll("[data-tw]").forEach(r=>r.onclick=()=>{const k=r.dataset.tw;S.enabled[k]=S.enabled[k]===false;save();render();VIEWS.settings(b)});
   $("s-wall").onclick=()=>{
    b.innerHTML=`<div class="group wallpicks">${WALLS.map((w,i)=>`<div style="background:${w}" class="${i==S.wall?"sel":""}" data-w="${i}"></div>`).join("")}</div>`;
-   b.querySelectorAll("[data-w]").forEach(d=>d.onclick=()=>{S.wall=+d.dataset.w;save();render();VIEWS.settings(b)});
+   b.querySelectorAll("[data-w]").forEach(d=>d.onclick=()=>{S.wall=+d.dataset.w;S.wallImg=null;save();render();VIEWS.settings(b)});
   };
+  $("s-wallimg").onclick=()=>pick(d=>{S.wallImg=d;save();render()});
+  $("s-add").onclick=()=>{closeApp();addCustom()};
   $("s-about").onclick=()=>{b.innerHTML=`<div class="group">${[["Название","PhoneSim"],["Версия ПО","17.0 (симуляция)"],["Модель","Virtual 15 Pro"],["Джейлбрейк",S.jb?"Да (palera17n)":"Нет"],["Твики",Object.keys(S.installed).length]].map(([k,v])=>`<div class="row"><div class="t">${k}</div><div class="v">${v}</div></div>`).join("")}</div>`};
   if($("s-carrier"))$("s-carrier").onclick=()=>{const t=prompt("Текст оператора",S.carrierText);if(t!=null){S.carrierText=t.slice(0,14);save();render();VIEWS.settings(b)}};
   $("s-reset").onclick=()=>{if(confirm("Удалить джейлбрейк, твики и настройки?")){localStorage.removeItem("phonesim");S=JSON.parse(JSON.stringify(def));respring()}};
