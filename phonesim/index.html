@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PhoneSim">
+<title>PhoneSim 17</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#fff}
+#phone{position:fixed;inset:0;background:var(--wall);background-size:cover;background-position:center;transition:filter .3s}
+@media(min-width:700px){#phone{inset:auto;left:50%;top:50%;width:390px;height:844px;transform:translate(-50%,-50%);border-radius:54px;border:12px solid #1c1c1e;box-shadow:0 0 0 2px #444,0 30px 80px #0008;overflow:hidden}}
+.status{position:absolute;top:0;left:0;right:0;height:calc(44px + env(safe-area-inset-top));padding:calc(env(safe-area-inset-top) + 12px) 28px 0;display:flex;justify-content:space-between;font-weight:600;font-size:15px;z-index:50;pointer-events:none}
+.status.dark{color:#000}
+.batt{display:inline-flex;align-items:center;gap:4px}
+.batt i{display:inline-block;width:25px;height:12px;border:1.5px solid currentColor;border-radius:4px;position:relative;opacity:.9}
+.batt i::after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1.5px}
+.island{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:60;transition:width .4s,height .4s;display:flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden}
+.island.big{width:300px;height:70px;border-radius:36px}
+.layer{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.9,.2,1),opacity .35s}
+/* Lock */
+#lock{z-index:40;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 70px);background:linear-gradient(#0003,#0000 40%)}
+#lock .date{font-size:20px;font-weight:600;opacity:.9}
+#lock .time{font-size:96px;font-weight:700;letter-spacing:-2px;line-height:1.05;font-family:-apple-system,"SF Pro Rounded",sans-serif}
+#lock .hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 30px);font-size:14px;opacity:.8}
+#lock .bar,.homebar{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 8px);left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#fff}
+#lock.hide{transform:translateY(-100%);opacity:0;pointer-events:none}
+/* Home */
+#home{padding:calc(env(safe-area-inset-top) + 64px) 22px 0}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:26px 8px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.app:active .ic{transform:scale(.88);filter:brightness(.8)}
+.ic{width:min(62px,15vw);height:min(62px,15vw);border-radius:var(--rad);display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 2px 6px #0004;transition:transform .15s;position:relative}
+.ic .badge{position:absolute;top:-6px;right:-6px;background:#ff3b30;color:#fff;font-size:13px;font-weight:600;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.lbl{font-size:12px;text-shadow:0 1px 3px #0008;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.nolabels .lbl{display:none}
+.dock{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 22px);height:94px;border-radius:32px;background:#fff3;backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);display:flex;justify-content:space-around;align-items:center;padding:0 10px}
+.dock .lbl{display:none}
+.rainbow .dock{background:linear-gradient(90deg,#ff3b3088,#ff950088,#ffcc0088,#34c75988,#007aff88,#af52de88);background-size:300% 100%;animation:rb 6s linear infinite}
+@keyframes rb{to{background-position:300% 0}}
+.wiggle .ic{animation:wig .25s infinite alternate}
+@keyframes wig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.spin .ic{animation:sp 8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.search{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 128px);background:#fff3;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:6px 14px;border-radius:14px;font-size:13px}
+/* App window */
+#win{z-index:45;background:#f2f2f7;color:#000;transform:scale(.3);opacity:0;pointer-events:none;border-radius:40px;overflow:hidden;display:flex;flex-direction:column}
+#win.open{transform:none;opacity:1;pointer-events:auto;border-radius:0}
+.darkmode #win{background:#000;color:#fff}
+.nav{padding:calc(env(safe-area-inset-top) + 50px) 16px 8px;display:flex;align-items:center;justify-content:space-between}
+.nav h1{font-size:34px;font-weight:700}
+.nav .x{color:#007aff;font-size:17px;cursor:pointer}
+.body{flex:1;overflow-y:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 40px);-webkit-overflow-scrolling:touch}
+.group{background:#fff;border-radius:12px;margin:14px 0;overflow:hidden}
+.darkmode .group{background:#1c1c1e}
+.gtitle{font-size:13px;color:#8e8e93;text-transform:uppercase;margin:22px 16px -6px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:46px;border-bottom:.5px solid #c6c6c8;font-size:17px;cursor:pointer}
+.darkmode .row{border-color:#38383a}
+.row:last-child{border:none}
+.row .si{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex:none}
+.row .t{flex:1}
+.row .t small{display:block;font-size:13px;color:#8e8e93}
+.row .v{color:#8e8e93}
+.sw{width:51px;height:31px;border-radius:16px;background:#e9e9ea;position:relative;transition:background .2s;flex:none}
+.darkmode .sw{background:#39393d}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0003;transition:transform .2s}
+.sw.on{background:#34c759}.sw.on::after{transform:translateX(20px)}
+.btn{background:#007aff;color:#fff;border:none;font:inherit;font-weight:600;font-size:15px;padding:7px 16px;border-radius:16px;cursor:pointer}
+.btn.gray{background:#e5e5ea;color:#007aff}.darkmode .btn.gray{background:#2c2c2e}
+.btn.red{background:#ff3b30}
+.big{display:block;width:100%;padding:16px;border-radius:14px;font-size:17px;margin:12px 0}
+.term{background:#0c0c0c;color:#33ff66;font:12px/1.5 Menlo,monospace;border-radius:12px;padding:12px;height:260px;overflow-y:auto;white-space:pre-wrap;margin:12px 0}
+.prog{height:8px;background:#ddd;border-radius:4px;overflow:hidden;margin:10px 0}.prog b{display:block;height:100%;width:0;background:linear-gradient(90deg,#af52de,#ff2d55);transition:width .3s}
+.center{text-align:center;padding:20px 0}
+.toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translate(-50%,-150%);background:#1c1c1ee8;color:#fff;padding:12px 18px;border-radius:20px;font-size:14px;z-index:99;transition:transform .35s;max-width:90%;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.wallpicks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px}
+.wallpicks div{aspect-ratio:9/16;border-radius:10px;background-size:cover;cursor:pointer;border:3px solid transparent}
+.wallpicks div.sel{border-color:#007aff}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:10px 0}
+.calc button{aspect-ratio:1;border-radius:50%;border:none;font-size:30px;background:#333;color:#fff}
+.calc .op{background:#ff9f0a}.calc .fn{background:#a5a5a5;color:#000}
+.calcout{font-size:72px;text-align:right;padding:40px 10px 0;font-weight:300;overflow:hidden}
+.respring{position:absolute;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.respring.on{opacity:1;pointer-events:auto}
+.spinner{width:36px;height:36px;border:3px solid #444;border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div class="island" id="island"></div>
+  <div class="status" id="status"><span id="sclock">9:41</span><span><span id="carrier"></span> 📶 <span class="batt"><span id="bpct"></span><i></i></span></span></div>
+
+  <div id="home" class="layer">
+    <div class="grid" id="grid"></div>
+    <div class="search">🔍 Поиск</div>
+    <div class="dock" id="dock"></div>
+    <div class="homebar"></div>
+  </div>
+
+  <div id="lock" class="layer">
+    <div class="date" id="ldate"></div>
+    <div class="time" id="ltime"></div>
+    <div class="hint">Смахните вверх или коснитесь, чтобы открыть</div>
+    <div class="bar"></div>
+  </div>
+
+  <div id="win" class="layer">
+    <div class="nav"><h1 id="wtitle"></h1><span class="x" id="wclose">Готово</span></div>
+    <div class="body" id="wbody"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="respring" id="respring"><div class="spinner"></div></div>
+</div>
+
+<script>
+const WALLS=[
+ "linear-gradient(160deg,#1e3c72,#7b2ff7 50%,#f107a3)",
+ "linear-gradient(160deg,#0f2027,#203a43,#2c5364)",
+ "linear-gradient(160deg,#ff9a8b,#ff6a88 55%,#ff99ac)",
+ "linear-gradient(160deg,#134e5e,#71b280)",
+ "radial-gradient(circle at 30% 20%,#fceabb,#f8b500 40%,#c0392b)",
+ "linear-gradient(160deg,#000,#434343)"
+];
+const TWEAKS={
+ batterypct:{name:"BatteryPercent",desc:"Процент заряда в статус-баре",icon:"🔋",repo:"PhoneSim Repo",size:"24 КБ"},
+ fivecols:{name:"FiveIcons",desc:"5 иконок в ряд на домашнем экране",icon:"🔢",repo:"PhoneSim Repo",size:"48 КБ"},
+ nolabels:{name:"NoLabels",desc:"Скрыть подписи иконок",icon:"🏷️",repo:"PhoneSim Repo",size:"12 КБ"},
+ roundicons:{name:"CircleIcons",desc:"Круглые иконки приложений",icon:"⭕",repo:"Community",size:"36 КБ"},
+ rainbowdock:{name:"RainbowDock",desc:"Анимированный радужный док",icon:"🌈",repo:"Community",size:"52 КБ"},
+ darkmode:{name:"Eclipse",desc:"Тёмная тема для всех приложений",icon:"🌑",repo:"PhoneSim Repo",size:"310 КБ"},
+ carrier:{name:"Carrierizer",desc:"Свой текст оператора",icon:"📡",repo:"Community",size:"20 КБ"},
+ wiggle:{name:"JellyIcons",desc:"Иконки постоянно покачиваются",icon:"🍮",repo:"Fun Repo",size:"18 КБ"},
+ spin:{name:"Tornado",desc:"Иконки вращаются",icon:"🌀",repo:"Fun Repo",size:"16 КБ"},
+ island:{name:"IslandPlus",desc:"Анимации Dynamic Island при открытии приложений",icon:"🏝️",repo:"PhoneSim Repo",size:"88 КБ"},
+ nobadges:{name:"NoBadges",desc:"Убрать красные бейджи уведомлений",icon:"🔕",repo:"Community",size:"10 КБ"},
+ grayscale:{name:"Noir",desc:"Чёрно-белый режим всего экрана",icon:"🎞️",repo:"Fun Repo",size:"14 КБ"}
+};
+const def={jb:false,installed:{},enabled:{},wall:0,carrierText:"PhoneSim",repos:["PhoneSim Repo","Community"]};
+let S=Object.assign({},def,JSON.parse(localStorage.getItem("phonesim")||"{}"));
+const save=()=>localStorage.setItem("phonesim",JSON.stringify(S));
+const on=k=>S.jb&&S.installed[k]&&S.enabled[k]!==false;
+const $=id=>document.getElementById(id);
+
+const APPS=[
+ {id:"settings",n:"Настройки",e:"⚙️",bg:"linear-gradient(#8e8e93,#636366)"},
+ {id:"safari",n:"Safari",e:"🧭",bg:"linear-gradient(#fff,#e5e5ea)"},
+ {id:"photos",n:"Фото",e:"🌸",bg:"#fff"},
+ {id:"camera",n:"Камера",e:"📷",bg:"linear-gradient(#d1d1d6,#8e8e93)"},
+ {id:"calc",n:"Калькулятор",e:"🧮",bg:"#1c1c1e"},
+ {id:"clock",n:"Часы",e:"⏰",bg:"#000"},
+ {id:"weather",n:"Погода",e:"⛅",bg:"linear-gradient(#4facfe,#00f2fe)"},
+ {id:"notes",n:"Заметки",e:"📝",bg:"linear-gradient(#fff 30%,#ffd60a 30%)",b:2},
+ {id:"jb",n:"palera17n",e:"🔓",bg:"linear-gradient(135deg,#af52de,#ff2d55)"},
+ {id:"music",n:"Музыка",e:"🎵",bg:"linear-gradient(#fc5c7d,#fa2d48)"},
+ {id:"maps",n:"Карты",e:"🗺️",bg:"linear-gradient(#a8e063,#56ab2f)"},
+ {id:"appstore",n:"App Store",e:"🅰️",bg:"linear-gradient(#1ac8fc,#1a74e8)",b:4},
+];
+const STORE={id:"store",n:"Bazaar",e:"📦",bg:"linear-gradient(135deg,#0a84ff,#5e5ce6)"};
+const DOCK=[
+ {id:"phone",n:"Телефон",e:"📞",bg:"linear-gradient(#5ef777,#28c840)"},
+ {id:"msg",n:"Сообщения",e:"💬",bg:"linear-gradient(#5ef777,#28c840)",b:3},
+ {id:"mail",n:"Почта",e:"✉️",bg:"linear-gradient(#1ac8fc,#1a74e8)",b:12},
+ {id:"safari2",n:"Safari",e:"🧭",bg:"linear-gradient(#fff,#e5e5ea)"},
+];
+
+function icon(a){
+ const b=a.b&&!on("nobadges")?`<span class="badge">${a.b}</span>`:"";
+ return `<div class="app" data-id="${a.id}"><div class="ic" style="background:${a.bg}">${a.e}${b}</div><div class="lbl">${a.n}</div></div>`;
+}
+function render(){
+ const p=$("phone");
+ p.style.setProperty("--wall",WALLS[S.wall]);
+ p.style.setProperty("--cols",on("fivecols")?5:4);
+ p.style.setProperty("--rad",on("roundicons")?"50%":"14px");
+ p.className=[on("nolabels")&&"nolabels",on("rainbowdock")&&"rainbow",on("darkmode")&&"darkmode",on("wiggle")&&"wiggle",on("spin")&&"spin"].filter(Boolean).join(" ");
+ p.style.filter=on("grayscale")?"grayscale(1)":"";
+ const apps=S.jb?[...APPS,STORE]:APPS;
+ $("grid").innerHTML=apps.map(icon).join("");
+ $("dock").innerHTML=DOCK.map(icon).join("");
+ $("carrier").textContent=on("carrier")?S.carrierText:"";
+ $("bpct").textContent=on("batterypct")?"87":"";
+ document.querySelectorAll(".app").forEach(el=>el.onclick=()=>openApp(el.dataset.id));
+}
+function tick(){
+ const d=new Date(),t=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+ $("sclock").textContent=t;$("ltime").textContent=t;
+ $("ldate").textContent=d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
+function islandPulse(txt){if(!on("island"))return;const i=$("island");i.textContent=txt;i.classList.add("big");setTimeout(()=>{i.classList.remove("big");i.textContent=""},1300)}
+function respring(cb){const r=$("respring");r.classList.add("on");closeApp();setTimeout(()=>{cb&&cb();save();render();r.classList.remove("on");toast("Respring выполнен")},1400)}
+
+$("lock").onclick=()=>$("lock").classList.add("hide");
+let ty=0;$("lock").addEventListener("touchstart",e=>ty=e.touches[0].clientY);
+$("lock").addEventListener("touchend",e=>{if(ty-e.changedTouches[0].clientY>40)$("lock").classList.add("hide")});
+$("wclose").onclick=closeApp;
+
+function openApp(id){
+ const a=[...APPS,STORE,...DOCK].find(x=>x.id===id);
+ islandPulse(a.e+"  "+a.n);
+ const V=VIEWS[id]||VIEWS.generic;
+ $("wtitle").textContent=a.n;
+ $("status").classList.toggle("dark",!on("darkmode"));
+ V($("wbody"),a);
+ $("win").classList.add("open");
+}
+function closeApp(){$("win").classList.remove("open");$("status").classList.remove("dark")}
+
+const VIEWS={
+ generic(b,a){b.innerHTML=`<div class="center" style="font-size:90px;padding-top:80px">${a.e}</div><p class="center" style="color:#8e8e93">«${a.n}» — демо-приложение симулятора.</p>`},
+ settings(b){
+  b.innerHTML=`
+  <div class="group"><div class="row"><div class="si" style="background:#8e8e93;border-radius:50%;width:56px;height:56px;font-size:28px">👤</div><div class="t">Пользователь<small>Аккаунт, iCloud, медиаматериалы</small></div></div></div>
+  <div class="group">
+   <div class="row" id="s-wall"><div class="si" style="background:#32ade6">🖼️</div><div class="t">Обои</div><div class="v">›</div></div>
+   <div class="row" id="s-about"><div class="si" style="background:#8e8e93">ℹ️</div><div class="t">Об этом устройстве</div><div class="v">›</div></div>
+  </div>
+  ${S.jb?`<div class="gtitle">Твики</div><div class="group">${Object.keys(S.installed).length?Object.keys(S.installed).map(k=>`<div class="row" data-tw="${k}"><div class="si" style="background:#5e5ce6">${TWEAKS[k].icon}</div><div class="t">${TWEAKS[k].name}</div><div class="sw ${S.enabled[k]!==false?"on":""}"></div></div>`).join(""):`<div class="row"><div class="t" style="color:#8e8e93">Твики не установлены</div></div>`}
+   ${S.installed.carrier?`<div class="row" id="s-carrier"><div class="si" style="background:#34c759">✏️</div><div class="t">Текст оператора</div><div class="v">${S.carrierText} ›</div></div>`:""}
+  </div>`:""}
+  <div class="group"><div class="row" id="s-reset"><div class="t" style="color:#ff3b30">Сбросить симулятор</div></div></div>`;
+  b.querySelectorAll("[data-tw]").forEach(r=>r.onclick=()=>{const k=r.dataset.tw;S.enabled[k]=S.enabled[k]===false;save();render();VIEWS.settings(b)});
+  $("s-wall").onclick=()=>{
+   b.innerHTML=`<div class="group wallpicks">${WALLS.map((w,i)=>`<div style="background:${w}" class="${i==S.wall?"sel":""}" data-w="${i}"></div>`).join("")}</div>`;
+   b.querySelectorAll("[data-w]").forEach(d=>d.onclick=()=>{S.wall=+d.dataset.w;save();render();VIEWS.settings(b)});
+  };
+  $("s-about").onclick=()=>{b.innerHTML=`<div class="group">${[["Название","PhoneSim"],["Версия ПО","17.0 (симуляция)"],["Модель","Virtual 15 Pro"],["Джейлбрейк",S.jb?"Да (palera17n)":"Нет"],["Твики",Object.keys(S.installed).length]].map(([k,v])=>`<div class="row"><div class="t">${k}</div><div class="v">${v}</div></div>`).join("")}</div>`};
+  if($("s-carrier"))$("s-carrier").onclick=()=>{const t=prompt("Текст оператора",S.carrierText);if(t!=null){S.carrierText=t.slice(0,14);save();render();VIEWS.settings(b)}};
+  $("s-reset").onclick=()=>{if(confirm("Удалить джейлбрейк, твики и настройки?")){localStorage.removeItem("phonesim");S=JSON.parse(JSON.stringify(def));respring()}};
+ },
+ jb(b){
+  if(S.jb){
+   b.innerHTML=`<div class="center" style="font-size:80px">✅</div><h2 class="center">Устройство взломано</h2><p class="center" style="color:#8e8e93">Bootstrap установлен · менеджер пакетов Bazaar</p>
+   <button class="btn gray big" id="jb-rs">Respring</button><button class="btn red big" id="jb-rm">Удалить джейлбрейк</button>`;
+   $("jb-rs").onclick=()=>respring();
+   $("jb-rm").onclick=()=>{if(confirm("Удалить bootstrap и все твики?")){respring(()=>{S.jb=false;S.installed={};S.enabled={}})}};
+   return;
+  }
+  b.innerHTML=`<div class="center" style="font-size:80px">🔓</div><h2 class="center">palera17n</h2><p class="center" style="color:#8e8e93">Симулятор джейлбрейка для PhoneSim 17.0</p>
+  <div class="prog"><b id="jbp"></b></div><div class="term" id="jbt">Готов к запуску.\n</div><button class="btn big" id="jbgo">Jailbreak</button>`;
+  $("jbgo").onclick=()=>{
+   $("jbgo").disabled=true;$("jbgo").textContent="Выполняется…";
+   const steps=["[*] Device: Virtual 15 Pro, PhoneSim 17.0","[*] Checking compatibility... OK","[*] Exploiting kernel (simulated)...","[+] Got tfp0 (fake)","[*] Patching AMFI... done","[*] Remounting rootfs as rw","[*] Extracting bootstrap.tar (1.2 MB)","[*] Installing Bazaar package manager","[*] Adding default repos","[*] Preparing respring...","[+] Jailbreak complete!"];
+   let i=0;const t=$("jbt");
+   const iv=setInterval(()=>{t.textContent+=steps[i]+"\n";t.scrollTop=1e9;$("jbp").style.width=((i+1)/steps.length*100)+"%";
+    if(++i>=steps.length){clearInterval(iv);setTimeout(()=>respring(()=>{S.jb=true}),700)}},450);
+  };
+ },
+ store(b){
+  let tab="all";
+  const draw=()=>{
+   const list=Object.entries(TWEAKS).filter(([k,t])=>(tab==="all"&&S.repos.includes(t.repo))||(tab==="inst"&&S.installed[k]));
+   b.innerHTML=`<div style="display:flex;gap:8px;margin:6px 0">
+     <button class="btn ${tab=="all"?"":"gray"}" data-t="all">Пакеты</button>
+     <button class="btn ${tab=="inst"?"":"gray"}" data-t="inst">Установлено (${Object.keys(S.installed).length})</button>
+     <button class="btn ${tab=="src"?"":"gray"}" data-t="src">Репо</button></div>
+   ${tab==="src"?`<div class="group">${["PhoneSim Repo","Community","Fun Repo"].map(r=>`<div class="row" data-r="${r}"><div class="si" style="background:#ff9500">🗂️</div><div class="t">${r}<small>${Object.values(TWEAKS).filter(t=>t.repo===r).length} пакетов</small></div><div class="sw ${S.repos.includes(r)?"on":""}"></div></div>`).join("")}</div>`
+   :`<div class="group">${list.length?list.map(([k,t])=>`<div class="row"><div class="si" style="background:#5e5ce6">${t.icon}</div><div class="t">${t.name}<small>${t.desc} · ${t.size}</small></div>
+     ${S.installed[k]?`<button class="btn red" data-u="${k}">Удалить</button>`:`<button class="btn" data-i="${k}">Получить</button>`}</div>`).join(""):`<div class="row"><div class="t" style="color:#8e8e93">Пусто</div></div>`}</div>`}`;
+   b.querySelectorAll("[data-t]").forEach(x=>x.onclick=()=>{tab=x.dataset.t;draw()});
+   b.querySelectorAll("[data-r]").forEach(x=>x.onclick=()=>{const r=x.dataset.r;S.repos=S.repos.includes(r)?S.repos.filter(y=>y!==r):[...S.repos,r];save();draw()});
+   b.querySelectorAll("[data-i]").forEach(x=>x.onclick=()=>install(x.dataset.i,true));
+   b.querySelectorAll("[data-u]").forEach(x=>x.onclick=()=>install(x.dataset.u,false));
+  };
+  const install=(k,add)=>{
+   b.innerHTML=`<div class="term" id="dt"></div>`;const t=$("dt");
+   const L=add?[`Reading package lists... Done`,`Downloading ${TWEAKS[k].name} (${TWEAKS[k].size})`,`Unpacking com.phonesim.${k.toLowerCase()}`,`Setting up ${TWEAKS[k].name}...`,`Done.`]:[`Removing ${TWEAKS[k].name}...`,`Done.`];
+   let i=0;const iv=setInterval(()=>{t.textContent+=L[i]+"\n";if(++i>=L.length){clearInterval(iv);
+    if(add){S.installed[k]=true;S.enabled[k]=true}else{delete S.installed[k];delete S.enabled[k]}
+    save();setTimeout(()=>{if(confirm("Нужен respring, чтобы применить изменения. Выполнить сейчас?"))respring();else{render();draw()}},300)}},350);
+  };
+  draw();
+ },
+ calc(b){
+  b.innerHTML=`<div style="background:#000;color:#fff;margin:0 -16px;padding:0 16px;min-height:100%"><div class="calcout" id="co">0</div><div class="calc">${["AC","±","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",",","⌫","="].map(k=>`<button class="${"÷×−+=".includes(k)?"op":"AC±%".includes(k)?"fn":""}">${k}</button>`).join("")}</div></div>`;
+  let e="";const o=$("co");
+  b.querySelectorAll(".calc button").forEach(x=>x.onclick=()=>{const k=x.textContent;
+   if(k=="AC")e="";else if(k=="⌫")e=e.slice(0,-1);else if(k=="=")try{e=String(+Function("return("+e.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,".").replace(/%/g,"/100")+")")().toFixed(8)/1)}catch(_){e="Ошибка"}
+   else if(k=="±")e=e?"-("+e+")":"";else e+=k;o.textContent=e||"0"});
+ },
+ notes(b){b.innerHTML=`<textarea id="nt" style="width:100%;height:60vh;border:none;background:transparent;font:17px -apple-system,sans-serif;color:inherit;outline:none;user-select:text;-webkit-user-select:text">${localStorage.getItem("phonesim_notes")||""}</textarea>`;$("nt").oninput=e=>localStorage.setItem("phonesim_notes",e.target.value)},
+ clock(b){const u=()=>{if(!$("cl"))return;$("cl").textContent=new Date().toLocaleTimeString("ru-RU");requestAnimationFrame(u)};b.innerHTML=`<div class="center" id="cl" style="font-size:64px;font-weight:200;padding-top:120px"></div>`;u()},
+};
+
+tick();setInterval(tick,1000);render();
+</script>
+</body>
+</html>
