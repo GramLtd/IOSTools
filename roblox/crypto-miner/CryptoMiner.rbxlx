@@ -1,0 +1,1367 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<Meta name="ExplicitAutoJoints">true</Meta>
+<External>null</External>
+<External>nil</External>
+<Item class="Workspace" referent="RBX0"><Properties><string name="Name">Workspace</string></Properties></Item>
+<Item class="ReplicatedStorage" referent="RBX2"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="ModuleScript" referent="RBX1"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[-- Crypto Mining Tycoon: shared configuration
+-- Game pass / developer product IDs: create them in Creator Hub
+-- (Monetization -> Passes / Developer Products) and paste the IDs here.
+-- While an ID is 0 the item is shown as "soon" and can't be bought.
+
+local Config = {}
+
+Config.StartCash = 100
+Config.BaseSlots = 10          -- rigs that can work at the same time
+Config.SlotsPerRebirth = 2
+Config.MarketTick = 8          -- seconds between price changes
+Config.SaveKey = "CryptoMiner_v1"
+
+-- In-game coins (fictional game currency, not real crypto)
+Config.Coins = {
+	{ id = "GRAM", name = "GRAM", base = 2,     vol = 0.06, color = Color3.fromRGB(0, 152, 234) },
+	{ id = "SOL",  name = "SOL",  base = 25,    vol = 0.08, color = Color3.fromRGB(153, 69, 255) },
+	{ id = "BTC",  name = "BTC",  base = 400,   vol = 0.05, color = Color3.fromRGB(247, 147, 26) },
+}
+
+-- Rigs. shop = can be bought for Cash (reset on rebirth).
+-- Case rigs (shop = false) are kept after rebirth.
+-- rate = coins per second.
+Config.Rigs = {
+	-- shop rigs
+	{ id = "cpu",     name = "Old CPU",        coin = "GRAM", rate = 0.5,  price = 50,        shop = true, rarity = "Common" },
+	{ id = "gtx",     name = "GTX 1060",       coin = "GRAM", rate = 2,    price = 400,       shop = true, rarity = "Common" },
+	{ id = "rx",      name = "RX 580",         coin = "SOL",  rate = 0.3,  price = 2500,      shop = true, rarity = "Uncommon" },
+	{ id = "rtx30",   name = "RTX 3080",       coin = "SOL",  rate = 1.2,  price = 15000,     shop = true, rarity = "Uncommon" },
+	{ id = "asic1",   name = "ASIC S9",        coin = "BTC",  rate = 0.08, price = 90000,     shop = true, rarity = "Rare" },
+	{ id = "rtx40",   name = "RTX 4090",       coin = "SOL",  rate = 6,    price = 400000,    shop = true, rarity = "Rare" },
+	{ id = "asic2",   name = "ASIC S19 Pro",   coin = "BTC",  rate = 0.5,  price = 2500000,   shop = true, rarity = "Epic" },
+	{ id = "farm",    name = "Mining Farm",    coin = "BTC",  rate = 3,    price = 20000000,  shop = true, rarity = "Epic" },
+	-- case-only rigs
+	{ id = "gramtap", name = "GRAM Tapper",    coin = "GRAM", rate = 15,   shop = false, rarity = "Uncommon" },
+	{ id = "solflare",name = "Sol Flare",      coin = "SOL",  rate = 10,   shop = false, rarity = "Rare" },
+	{ id = "golden",  name = "Golden ASIC",    coin = "BTC",  rate = 2,    shop = false, rarity = "Epic" },
+	{ id = "quantum", name = "Quantum Miner",  coin = "BTC",  rate = 12,   shop = false, rarity = "Legendary" },
+	{ id = "gramgod", name = "GRAM Overlord",  coin = "GRAM", rate = 2500, shop = false, rarity = "Legendary" },
+	{ id = "satoshi", name = "Satoshi's Rig",  coin = "BTC",  rate = 60,   shop = false, rarity = "Mythic" },
+}
+
+Config.RarityColors = {
+	Common    = Color3.fromRGB(170, 170, 170),
+	Uncommon  = Color3.fromRGB(80, 200, 90),
+	Rare      = Color3.fromRGB(60, 140, 255),
+	Epic      = Color3.fromRGB(170, 70, 255),
+	Legendary = Color3.fromRGB(255, 170, 0),
+	Mythic    = Color3.fromRGB(255, 50, 90),
+}
+
+-- Cases. Weights are converted to % and shown to players (odds disclosure).
+-- productKey -> case is bought with Robux (developer product).
+Config.Cases = {
+	{ id = "basic", name = "Basic Case", price = 1500, color = Color3.fromRGB(120, 120, 130),
+	  loot = { { "gtx", 50 }, { "rx", 30 }, { "gramtap", 15 }, { "rtx30", 5 } } },
+	{ id = "pro", name = "Pro Case", price = 60000, color = Color3.fromRGB(60, 140, 255),
+	  loot = { { "rtx30", 40 }, { "asic1", 30 }, { "solflare", 20 }, { "golden", 9 }, { "quantum", 1 } } },
+	{ id = "whale", name = "Whale Case", price = 5000000, color = Color3.fromRGB(170, 70, 255),
+	  loot = { { "asic2", 45 }, { "golden", 35 }, { "quantum", 15 }, { "gramgod", 4.5 }, { "satoshi", 0.5 } } },
+	{ id = "gram", name = "GRAM Case", productKey = "GramCase", color = Color3.fromRGB(0, 152, 234),
+	  loot = { { "gramtap", 40 }, { "solflare", 30 }, { "golden", 20 }, { "gramgod", 8 }, { "satoshi", 2 } } },
+	{ id = "mythic", name = "Mythic Case", productKey = "MythicCase", color = Color3.fromRGB(255, 50, 90),
+	  loot = { { "golden", 40 }, { "quantum", 35 }, { "gramgod", 17 }, { "satoshi", 8 } } },
+}
+
+-- Game passes (one-time Robux purchase)
+Config.GamePasses = {
+	{ key = "x2Mining", name = "x2 Mining",    desc = "All rigs mine twice as fast",   price = 299, id = 0 },
+	{ key = "AutoSell", name = "Auto Sell",    desc = "Coins are sold automatically",  price = 149, id = 0 },
+	{ key = "VIP",      name = "VIP",          desc = "+50% income, VIP tag",          price = 399, id = 0 },
+	{ key = "Slots",    name = "+10 Rig Slots",desc = "10 more working rigs",          price = 199, id = 0 },
+	{ key = "Lucky",    name = "Lucky Miner",  desc = "Better case odds (rare x2)",    price = 249, id = 0 },
+}
+
+-- Developer products (can be bought many times)
+Config.Products = {
+	{ key = "Cash1",      name = "Cash Pack S",    desc = "+$25K (scales with rebirths)",  price = 49,  id = 0 },
+	{ key = "Cash2",      name = "Cash Pack L",    desc = "+$500K (scales with rebirths)", price = 199, id = 0 },
+	{ key = "Boost",      name = "x3 Boost 15 min",desc = "Triple mining for 15 minutes",  price = 99,  id = 0 },
+	{ key = "GramCase",   name = "GRAM Case",      desc = "Open a GRAM Case",              price = 79,  id = 0 },
+	{ key = "MythicCase", name = "Mythic Case",    desc = "Open a Mythic Case",            price = 249, id = 0 },
+}
+
+function Config.GetRig(id)
+	for _, r in ipairs(Config.Rigs) do
+		if r.id == id then return r end
+	end
+end
+
+function Config.GetCase(id)
+	for _, c in ipairs(Config.Cases) do
+		if c.id == id then return c end
+	end
+end
+
+function Config.GetCoin(id)
+	for _, c in ipairs(Config.Coins) do
+		if c.id == id then return c end
+	end
+end
+
+function Config.RebirthCost(rebirths)
+	return math.floor(1000000 * (rebirths + 1) ^ 1.6)
+end
+
+function Config.RebirthMultiplier(rebirths)
+	return 1 + rebirths * 0.5
+end
+
+-- Odds in percent, optionally with the Lucky pass (rarer items x2 weight)
+function Config.CaseOdds(case, lucky)
+	local weights, total = {}, 0
+	for i, entry in ipairs(case.loot) do
+		local w = entry[2]
+		if lucky and i > 2 then w = w * 2 end
+		weights[i] = w
+		total += w
+	end
+	local odds = {}
+	for i, entry in ipairs(case.loot) do
+		odds[i] = { rig = entry[1], pct = weights[i] / total * 100 }
+	end
+	return odds
+end
+
+function Config.Format(n)
+	n = tonumber(n) or 0
+	local suffixes = { "", "K", "M", "B", "T", "Qa", "Qi" }
+	local i = 1
+	local neg = n < 0
+	n = math.abs(n)
+	while n >= 1000 and i < #suffixes do
+		n /= 1000
+		i += 1
+	end
+	local s
+	if i == 1 then
+		s = n < 10 and string.format("%.2f", n) or string.format("%d", math.floor(n))
+	else
+		s = string.format("%.2f", n):gsub("%.?0+$", "") .. suffixes[i]
+	end
+	return (neg and "-" or "") .. s
+end
+
+return Config
+]]></ProtectedString></Properties></Item>
+</Item>
+<Item class="ServerScriptService" referent="RBX5"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX3"><Properties><string name="Name">GameServer</string><ProtectedString name="Source"><![CDATA[-- Crypto Mining Tycoon: server
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local PolicyService = game:GetService("PolicyService")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local World = require(script.Parent:WaitForChild("World"))
+
+local store = DataStoreService:GetDataStore(Config.SaveKey)
+
+-- Remotes ---------------------------------------------------------------
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+remotes.Parent = ReplicatedStorage
+
+local function remote(class, name)
+	local r = Instance.new(class)
+	r.Name = name
+	r.Parent = remotes
+	return r
+end
+
+local ActionFn   = remote("RemoteFunction", "Action")
+local StateEv    = remote("RemoteEvent", "State")
+local MarketEv   = remote("RemoteEvent", "Market")
+local CaseEv     = remote("RemoteEvent", "CaseResult")
+local NotifyEv   = remote("RemoteEvent", "Notify")
+
+-- World -------------------------------------------------------------------
+local plots = World.Build()
+
+-- Market ------------------------------------------------------------------
+local market = {}
+for _, c in ipairs(Config.Coins) do
+	market[c.id] = { factor = 1, price = c.base, change = 0 }
+end
+
+local function marketSnapshot()
+	local t = {}
+	for id, m in pairs(market) do
+		t[id] = { price = m.price, change = m.change }
+	end
+	return t
+end
+
+task.spawn(function()
+	local rng = Random.new()
+	while true do
+		task.wait(Config.MarketTick)
+		for _, c in ipairs(Config.Coins) do
+			local m = market[c.id]
+			local old = m.price
+			-- random walk pulled back toward 1.0
+			local drift = (1 - m.factor) * 0.1
+			m.factor = math.clamp(m.factor * (1 + rng:NextNumber(-c.vol, c.vol) + drift), 0.4, 2.5)
+			m.price = c.base * m.factor
+			m.change = (m.price - old) / old * 100
+		end
+		MarketEv:FireAllClients(marketSnapshot())
+		World.UpdateTicker(marketSnapshot())
+	end
+end)
+
+-- Player data -------------------------------------------------------------
+local sessions = {} -- [player] = { data, passes, plot, restricted, loaded }
+
+local function defaultData()
+	local coins = {}
+	for _, c in ipairs(Config.Coins) do coins[c.id] = 0 end
+	return {
+		Cash = Config.StartCash,
+		Coins = coins,
+		Rigs = {},          -- [rigId] = count
+		Rebirths = 0,
+		BoostUntil = 0,
+		Receipts = {},      -- processed purchase ids
+		TotalEarned = 0,
+	}
+end
+
+local function reconcile(data)
+	local def = defaultData()
+	for k, v in pairs(def) do
+		if data[k] == nil then data[k] = v end
+	end
+	for id in pairs(def.Coins) do
+		data.Coins[id] = data.Coins[id] or 0
+	end
+	return data
+end
+
+local function hasPass(s, key)
+	return s.passes[key] == true
+end
+
+local function slotCount(s)
+	return Config.BaseSlots + s.data.Rebirths * Config.SlotsPerRebirth + (hasPass(s, "Slots") and 10 or 0)
+end
+
+local function multiplier(s)
+	local m = Config.RebirthMultiplier(s.data.Rebirths)
+	if hasPass(s, "x2Mining") then m *= 2 end
+	if hasPass(s, "VIP") then m *= 1.5 end
+	if os.time() < s.data.BoostUntil then m *= 3 end
+	return m
+end
+
+local function rigValue(rig)
+	return rig.rate * Config.GetCoin(rig.coin).base
+end
+
+-- best rigs first, limited by slots
+local function activeRigs(s)
+	local list = {}
+	for id, count in pairs(s.data.Rigs) do
+		local rig = Config.GetRig(id)
+		if rig then
+			for _ = 1, count do table.insert(list, rig) end
+		end
+	end
+	table.sort(list, function(a, b) return rigValue(a) > rigValue(b) end)
+	local active = {}
+	for i = 1, math.min(#list, slotCount(s)) do active[i] = list[i] end
+	return active, #list
+end
+
+local function rates(s)
+	local r = {}
+	for _, c in ipairs(Config.Coins) do r[c.id] = 0 end
+	local mult = multiplier(s)
+	local active = activeRigs(s)
+	for _, rig in ipairs(active) do
+		r[rig.coin] += rig.rate * mult
+	end
+	return r
+end
+
+local function pushState(player)
+	local s = sessions[player]
+	if not s or not s.loaded then return end
+	local active, total = activeRigs(s)
+	StateEv:FireClient(player, {
+		Cash = s.data.Cash,
+		Coins = s.data.Coins,
+		Rigs = s.data.Rigs,
+		Rebirths = s.data.Rebirths,
+		RebirthCost = Config.RebirthCost(s.data.Rebirths),
+		Multiplier = multiplier(s),
+		BoostLeft = math.max(0, s.data.BoostUntil - os.time()),
+		Rates = rates(s),
+		Slots = slotCount(s),
+		ActiveCount = #active,
+		TotalRigs = total,
+		Passes = s.passes,
+		Restricted = s.restricted,
+	})
+	local ls = player:FindFirstChild("leaderstats")
+	if ls then
+		ls.Cash.Value = math.floor(s.data.Cash)
+		ls.Rebirths.Value = s.data.Rebirths
+	end
+end
+
+local function refreshPlot(player)
+	local s = sessions[player]
+	if s and s.plot then
+		World.ShowRigs(s.plot, (activeRigs(s)))
+	end
+end
+
+local function save(player)
+	local s = sessions[player]
+	if not s or not s.loaded then return end
+	local ok, err = pcall(function()
+		store:UpdateAsync("p_" .. player.UserId, function()
+			return s.data
+		end)
+	end)
+	if not ok then warn("Save failed for", player.Name, err) end
+end
+
+local function notify(player, text, color)
+	NotifyEv:FireClient(player, text, color)
+end
+
+-- Cases -------------------------------------------------------------------
+local rng = Random.new()
+
+local function rollCase(s, case)
+	local odds = Config.CaseOdds(case, hasPass(s, "Lucky"))
+	local roll = rng:NextNumber(0, 100)
+	local acc = 0
+	for _, o in ipairs(odds) do
+		acc += o.pct
+		if roll <= acc then return o.rig end
+	end
+	return odds[#odds].rig
+end
+
+local function openCase(player, case)
+	local s = sessions[player]
+	local rigId = rollCase(s, case)
+	s.data.Rigs[rigId] = (s.data.Rigs[rigId] or 0) + 1
+	CaseEv:FireClient(player, case.id, rigId)
+	local rig = Config.GetRig(rigId)
+	if rig.rarity == "Legendary" or rig.rarity == "Mythic" then
+		for _, p in ipairs(Players:GetPlayers()) do
+			notify(p, player.DisplayName .. " got " .. rig.name .. " (" .. rig.rarity .. ")!", Config.RarityColors[rig.rarity])
+		end
+	end
+	refreshPlot(player)
+	pushState(player)
+end
+
+-- Actions -------------------------------------------------------------------
+local function sellAll(s)
+	local earned = 0
+	for id, amount in pairs(s.data.Coins) do
+		if amount > 0 and market[id] then
+			earned += amount * market[id].price
+			s.data.Coins[id] = 0
+		end
+	end
+	s.data.Cash += earned
+	s.data.TotalEarned += earned
+	return earned
+end
+
+local actions = {}
+
+function actions.BuyRig(player, s, rigId)
+	local rig = Config.GetRig(rigId)
+	if not rig or not rig.shop then return false, "Unknown rig" end
+	if s.data.Cash < rig.price then return false, "Not enough cash" end
+	s.data.Cash -= rig.price
+	s.data.Rigs[rigId] = (s.data.Rigs[rigId] or 0) + 1
+	refreshPlot(player)
+	return true, "Bought " .. rig.name
+end
+
+function actions.Sell(player, s, coinId)
+	if coinId and market[coinId] then
+		local amount = s.data.Coins[coinId]
+		local earned = amount * market[coinId].price
+		s.data.Coins[coinId] = 0
+		s.data.Cash += earned
+		s.data.TotalEarned += earned
+		return true, "Sold for $" .. Config.Format(earned)
+	end
+	return true, "Sold for $" .. Config.Format(sellAll(s))
+end
+
+function actions.OpenCase(player, s, caseId)
+	local case = Config.GetCase(caseId)
+	if not case or not case.price then return false, "Unknown case" end
+	if s.data.Cash < case.price then return false, "Not enough cash" end
+	s.data.Cash -= case.price
+	openCase(player, case)
+	return true
+end
+
+function actions.Rebirth(player, s)
+	local cost = Config.RebirthCost(s.data.Rebirths)
+	if s.data.Cash < cost then return false, "Need $" .. Config.Format(cost) end
+	s.data.Rebirths += 1
+	s.data.Cash = Config.StartCash
+	for id in pairs(s.data.Coins) do s.data.Coins[id] = 0 end
+	-- shop rigs are reset, case rigs stay
+	for id in pairs(s.data.Rigs) do
+		local rig = Config.GetRig(id)
+		if not rig or rig.shop then s.data.Rigs[id] = nil end
+	end
+	refreshPlot(player)
+	for _, p in ipairs(Players:GetPlayers()) do
+		notify(p, player.DisplayName .. " reached Rebirth " .. s.data.Rebirths .. "!", Color3.fromRGB(255, 220, 80))
+	end
+	return true, "Rebirth! Multiplier x" .. Config.RebirthMultiplier(s.data.Rebirths)
+end
+
+ActionFn.OnServerInvoke = function(player, action, arg)
+	local s = sessions[player]
+	if not s or not s.loaded then return false, "Loading..." end
+	local fn = actions[action]
+	if typeof(action) ~= "string" or not fn then return false, "Bad action" end
+	-- simple rate limit
+	local now = os.clock()
+	if now - (s.lastAction or 0) < 0.15 then return false, "Too fast" end
+	s.lastAction = now
+	local ok, msg = fn(player, s, arg)
+	pushState(player)
+	return ok, msg
+end
+
+-- Purchases -------------------------------------------------------------------
+local productById, passById = {}, {}
+for _, p in ipairs(Config.Products) do if p.id ~= 0 then productById[p.id] = p end end
+for _, p in ipairs(Config.GamePasses) do if p.id ~= 0 then passById[p.id] = p end end
+
+local productHandlers = {
+	Cash1 = function(player, s)
+		local amount = 25000 * Config.RebirthMultiplier(s.data.Rebirths)
+		s.data.Cash += amount
+		notify(player, "+$" .. Config.Format(amount), Color3.fromRGB(90, 220, 90))
+	end,
+	Cash2 = function(player, s)
+		local amount = 500000 * Config.RebirthMultiplier(s.data.Rebirths)
+		s.data.Cash += amount
+		notify(player, "+$" .. Config.Format(amount), Color3.fromRGB(90, 220, 90))
+	end,
+	Boost = function(player, s)
+		s.data.BoostUntil = math.max(os.time(), s.data.BoostUntil) + 15 * 60
+		notify(player, "x3 Boost activated!", Color3.fromRGB(255, 200, 0))
+	end,
+	GramCase = function(player)
+		openCase(player, Config.GetCase("gram"))
+	end,
+	MythicCase = function(player)
+		openCase(player, Config.GetCase("mythic"))
+	end,
+}
+
+MarketplaceService.ProcessReceipt = function(info)
+	local player = Players:GetPlayerByUserId(info.PlayerId)
+	local s = player and sessions[player]
+	if not s or not s.loaded then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local receipts = s.data.Receipts
+	if table.find(receipts, info.PurchaseId) then
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	local product = productById[info.ProductId]
+	if not product or not productHandlers[product.key] then
+		warn("Unknown product", info.ProductId)
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local ok, err = pcall(productHandlers[product.key], player, s)
+	if not ok then
+		warn("Product handler error", err)
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	table.insert(receipts, info.PurchaseId)
+	while #receipts > 50 do table.remove(receipts, 1) end
+	save(player)
+	pushState(player)
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	local pass = passById[passId]
+	local s = sessions[player]
+	if purchased and pass and s then
+		s.passes[pass.key] = true
+		notify(player, pass.name .. " unlocked!", Color3.fromRGB(255, 200, 0))
+		refreshPlot(player)
+		pushState(player)
+	end
+end)
+
+-- Join / leave -------------------------------------------------------------------
+local function onPlayerAdded(player)
+	local s = { data = defaultData(), passes = {}, loaded = false, restricted = true }
+	sessions[player] = s
+
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	local cash = Instance.new("NumberValue")
+	cash.Name = "Cash"
+	cash.Parent = ls
+	local reb = Instance.new("IntValue")
+	reb.Name = "Rebirths"
+	reb.Parent = ls
+	ls.Parent = player
+
+	-- load data (retry a few times; never save over data we failed to read)
+	local data
+	for attempt = 1, 3 do
+		local ok, result = pcall(function()
+			return store:GetAsync("p_" .. player.UserId)
+		end)
+		if ok then
+			data = result or defaultData()
+			break
+		end
+		warn("Load failed", attempt, result)
+		task.wait(2)
+	end
+	if not data then
+		player:Kick("Could not load your data, please rejoin.")
+		return
+	end
+	if not player.Parent then return end
+	s.data = reconcile(data)
+
+	-- game passes
+	for _, pass in ipairs(Config.GamePasses) do
+		if pass.id ~= 0 then
+			local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, pass.id)
+			s.passes[pass.key] = ok and owns or false
+		end
+	end
+
+	-- paid random items (Robux cases) are not allowed in some countries
+	local ok, policy = pcall(PolicyService.GetPolicyInfoForPlayerAsync, PolicyService, player)
+	s.restricted = (not ok) or policy.ArePaidRandomItemsRestricted
+
+	-- plot
+	s.plot = World.ClaimPlot(plots, player)
+	s.loaded = true
+
+	local function onCharacter(char)
+		task.wait(0.2)
+		if s.plot then
+			char:PivotTo(s.plot.spawn.CFrame + Vector3.new(0, 4, 0))
+		end
+		if hasPass(s, "VIP") then
+			local head = char:WaitForChild("Head", 5)
+			if head then World.AddTag(head, "VIP", Color3.fromRGB(255, 215, 0)) end
+		end
+	end
+	player.CharacterAdded:Connect(onCharacter)
+	if player.Character then task.spawn(onCharacter, player.Character) end
+
+	refreshPlot(player)
+	MarketEv:FireClient(player, marketSnapshot())
+	pushState(player)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, p in ipairs(Players:GetPlayers()) do task.spawn(onPlayerAdded, p) end
+
+Players.PlayerRemoving:Connect(function(player)
+	save(player)
+	local s = sessions[player]
+	if s and s.plot then World.ReleasePlot(s.plot) end
+	sessions[player] = nil
+end)
+
+game:BindToClose(function()
+	if RunService:IsStudio() then task.wait(1) end
+	local threads = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		table.insert(threads, task.spawn(save, p))
+	end
+	task.wait(3)
+end)
+
+-- Mining loop ------------------------------------------------------------------
+task.spawn(function()
+	local sinceSave = 0
+	while true do
+		task.wait(1)
+		sinceSave += 1
+		for player, s in pairs(sessions) do
+			if s.loaded then
+				local r = rates(s)
+				for id, v in pairs(r) do
+					s.data.Coins[id] += v
+				end
+				if hasPass(s, "AutoSell") then sellAll(s) end
+				pushState(player)
+			end
+		end
+		if sinceSave >= 60 then
+			sinceSave = 0
+			for player in pairs(sessions) do task.spawn(save, player) end
+		end
+	end
+end)
+]]></ProtectedString></Properties></Item>
+<Item class="ModuleScript" referent="RBX4"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- Builds the map from code (no Studio needed) and manages player plots
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+
+local World = {}
+
+local PLOT_COUNT = 6
+local PLOT_RADIUS = 150
+local PLOT_SIZE = 90
+local GRID_COLS = 6
+local GRID_SPACING = 12
+local MAX_VISIBLE = 36
+
+local map = Instance.new("Folder")
+map.Name = "Map"
+map.Parent = workspace
+
+local tickerLabels = {}
+
+local function part(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in pairs(props) do
+		if k ~= "Parent" then p[k] = v end
+	end
+	p.Parent = props.Parent or map
+	return p
+end
+
+local function billboard(adornee, text, color, size, offset)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = size or UDim2.fromOffset(200, 50)
+	bb.StudsOffset = offset or Vector3.new(0, 3, 0)
+	bb.AlwaysOnTop = false
+	bb.MaxDistance = 120
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextColor3 = color or Color3.new(1, 1, 1)
+	label.TextScaled = true
+	label.Font = Enum.Font.GothamBold
+	label.TextStrokeTransparency = 0.3
+	label.Parent = bb
+	bb.Parent = adornee
+	return label
+end
+
+local function surfaceText(p, face, text, color)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 30
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextColor3 = color or Color3.new(1, 1, 1)
+	label.TextScaled = true
+	label.Font = Enum.Font.GothamBlack
+	label.Parent = sg
+	sg.Parent = p
+	return label
+end
+
+function World.AddTag(head, text, color)
+	local old = head:FindFirstChild("Tag")
+	if old then old:Destroy() end
+	local label = billboard(head, text, color, UDim2.fromOffset(100, 30), Vector3.new(0, 2.5, 0))
+	label.Parent.Name = "Tag"
+end
+
+local function buildHub()
+	-- ground
+	part({ Name = "Ground", Size = Vector3.new(800, 4, 800), Position = Vector3.new(0, -2, 0),
+		Color = Color3.fromRGB(35, 38, 48), Material = Enum.Material.Concrete })
+
+	-- spawn
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(12, 1, 12)
+	spawn.Position = Vector3.new(0, 0.5, 30)
+	spawn.Color = Color3.fromRGB(0, 152, 234)
+	spawn.Material = Enum.Material.Neon
+	spawn.Neutral = true
+	spawn.Duration = 0
+	spawn.Parent = map
+
+	-- exchange tower
+	local tower = part({ Name = "Exchange", Size = Vector3.new(30, 50, 30), Position = Vector3.new(0, 25, -10),
+		Color = Color3.fromRGB(20, 22, 30), Material = Enum.Material.Glass, Transparency = 0.1 })
+	local ring = part({ Size = Vector3.new(32, 1.5, 32), Position = Vector3.new(0, 50, -10),
+		Color = Color3.fromRGB(0, 152, 234), Material = Enum.Material.Neon })
+	ring.CanCollide = false
+	surfaceText(tower, Enum.NormalId.Front, "CRYPTO\nEXCHANGE", Color3.fromRGB(0, 200, 255))
+
+	-- price ticker board facing spawn
+	local board = part({ Name = "Ticker", Size = Vector3.new(40, 14, 1), Position = Vector3.new(0, 12, 6),
+		Color = Color3.fromRGB(10, 10, 15) })
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 25
+	sg.Parent = board
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	list.Parent = sg
+	for _, c in ipairs(Config.Coins) do
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromScale(1 / #Config.Coins, 0.8)
+		l.BackgroundTransparency = 1
+		l.TextScaled = true
+		l.Font = Enum.Font.GothamBlack
+		l.TextColor3 = c.color
+		l.Text = c.id .. "\n$" .. Config.Format(c.base)
+		l.Parent = sg
+		tickerLabels[c.id] = l
+	end
+
+	-- decorative coin pillars
+	for i, c in ipairs(Config.Coins) do
+		local x = (i - 2) * 24
+		local base = part({ Size = Vector3.new(6, 10, 6), Position = Vector3.new(x, 5, 50),
+			Color = Color3.fromRGB(25, 25, 35), Material = Enum.Material.Metal })
+		local coin = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.5, 8, 8),
+			CFrame = CFrame.new(x, 15, 50) * CFrame.Angles(0, math.rad(90), 0),
+			Color = c.color, Material = Enum.Material.Neon })
+		coin.CanCollide = false
+		billboard(base, c.id, c.color, UDim2.fromOffset(120, 40), Vector3.new(0, 16, 0))
+		task.spawn(function()
+			local a = 0
+			while coin.Parent do
+				a += 0.03
+				coin.CFrame = CFrame.new(x, 15 + math.sin(a * 2) * 0.6, 50) * CFrame.Angles(0, a + math.rad(90), 0)
+				task.wait()
+			end
+		end)
+	end
+
+	Lighting.ClockTime = 19
+	Lighting.Brightness = 2
+	Lighting.Ambient = Color3.fromRGB(70, 70, 90)
+	Lighting.OutdoorAmbient = Color3.fromRGB(90, 90, 120)
+	local bloom = Instance.new("BloomEffect")
+	bloom.Intensity = 0.6
+	bloom.Size = 30
+	bloom.Threshold = 1.2
+	bloom.Parent = Lighting
+end
+
+local function buildPlot(index)
+	local angle = (index - 1) / PLOT_COUNT * math.pi * 2
+	local center = Vector3.new(math.sin(angle) * PLOT_RADIUS, 0, math.cos(angle) * PLOT_RADIUS)
+	local facing = CFrame.lookAt(center, Vector3.new(0, 0, 0))
+
+	local folder = Instance.new("Folder")
+	folder.Name = "Plot" .. index
+	folder.Parent = map
+
+	local floor = part({ Name = "Floor", Size = Vector3.new(PLOT_SIZE, 1, PLOT_SIZE),
+		CFrame = facing * CFrame.new(0, 0.5, 0), Color = Color3.fromRGB(45, 48, 60),
+		Material = Enum.Material.DiamondPlate, Parent = folder })
+
+	-- border
+	for _, off in ipairs({ { 0, PLOT_SIZE / 2 }, { 0, -PLOT_SIZE / 2 }, { PLOT_SIZE / 2, 0 }, { -PLOT_SIZE / 2, 0 } }) do
+		local horizontal = off[1] == 0
+		part({ Size = horizontal and Vector3.new(PLOT_SIZE, 1.2, 1) or Vector3.new(1, 1.2, PLOT_SIZE),
+			CFrame = facing * CFrame.new(off[1], 1, off[2]), Color = Color3.fromRGB(0, 152, 234),
+			Material = Enum.Material.Neon, Parent = folder })
+	end
+
+	local spawnPad = part({ Name = "Spawn", Size = Vector3.new(8, 0.4, 8),
+		CFrame = facing * CFrame.new(0, 1.2, -PLOT_SIZE / 2 + 8), Color = Color3.fromRGB(0, 200, 120),
+		Material = Enum.Material.Neon, CanCollide = false, Parent = folder })
+
+	local sign = part({ Name = "Sign", Size = Vector3.new(30, 8, 1),
+		CFrame = facing * CFrame.new(0, 8, -PLOT_SIZE / 2 + 2) * CFrame.Angles(0, math.pi, 0),
+		Color = Color3.fromRGB(15, 15, 20), Parent = folder })
+	local signLabels = {
+		surfaceText(sign, Enum.NormalId.Front, "Free plot", Color3.new(1, 1, 1)),
+		surfaceText(sign, Enum.NormalId.Back, "Free plot", Color3.new(1, 1, 1)),
+	}
+
+	local rigFolder = Instance.new("Folder")
+	rigFolder.Name = "Rigs"
+	rigFolder.Parent = folder
+
+	return {
+		index = index,
+		owner = nil,
+		floor = floor,
+		spawn = spawnPad,
+		signLabels = signLabels,
+		rigFolder = rigFolder,
+		origin = facing * CFrame.new(-(GRID_COLS - 1) * GRID_SPACING / 2, 1, -PLOT_SIZE / 2 + 22),
+	}
+end
+
+local rarityScale = { Common = 1, Uncommon = 1.15, Rare = 1.3, Epic = 1.5, Legendary = 1.75, Mythic = 2 }
+
+local function makeRig(rig, cf, parent)
+	local model = Instance.new("Model")
+	model.Name = rig.name
+	local s = rarityScale[rig.rarity] or 1
+	local color = Config.RarityColors[rig.rarity]
+	local coinColor = Config.GetCoin(rig.coin).color
+
+	local body = part({ Name = "Body", Size = Vector3.new(6, 4, 4) * s, CFrame = cf * CFrame.new(0, 2 * s, 0),
+		Color = Color3.fromRGB(30, 30, 38), Material = Enum.Material.Metal, Parent = model })
+	local strip = part({ Size = Vector3.new(6.1, 0.5, 4.1) * s, CFrame = body.CFrame * CFrame.new(0, 1 * s, 0),
+		Color = color, Material = Enum.Material.Neon, CanCollide = false, Parent = model })
+	strip.CastShadow = false
+	for i = -1, 1 do
+		local fan = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 1.6 * s, 1.6 * s),
+			CFrame = body.CFrame * CFrame.new(i * 1.8 * s, 0, -2 * s - 0.1) * CFrame.Angles(0, math.rad(90), 0),
+			Color = coinColor, Material = Enum.Material.Neon, CanCollide = false, Parent = model })
+		fan.CastShadow = false
+	end
+	if s >= 1.5 then
+		local light = Instance.new("PointLight")
+		light.Color = color
+		light.Range = 12
+		light.Brightness = 2
+		light.Parent = body
+	end
+	billboard(body, rig.name .. "\n+" .. Config.Format(rig.rate) .. " " .. rig.coin .. "/s", color,
+		UDim2.fromOffset(140, 40), Vector3.new(0, 3.5 * s, 0))
+	model.PrimaryPart = body
+	model.Parent = parent
+	return model
+end
+
+function World.ShowRigs(plot, rigs)
+	plot.rigFolder:ClearAllChildren()
+	for i = 1, math.min(#rigs, MAX_VISIBLE) do
+		local col = (i - 1) % GRID_COLS
+		local row = math.floor((i - 1) / GRID_COLS)
+		local cf = plot.origin * CFrame.new(col * GRID_SPACING, 0, row * GRID_SPACING) * CFrame.Angles(0, math.pi, 0)
+		makeRig(rigs[i], cf, plot.rigFolder)
+	end
+end
+
+function World.ClaimPlot(plots, player)
+	for _, plot in ipairs(plots) do
+		if not plot.owner then
+			plot.owner = player
+			for _, l in ipairs(plot.signLabels) do l.Text = player.DisplayName .. "'s Mine" end
+			return plot
+		end
+	end
+end
+
+function World.ReleasePlot(plot)
+	plot.owner = nil
+	for _, l in ipairs(plot.signLabels) do l.Text = "Free plot" end
+	plot.rigFolder:ClearAllChildren()
+end
+
+function World.UpdateTicker(snapshot)
+	for id, label in pairs(tickerLabels) do
+		local m = snapshot[id]
+		if m then
+			local arrow = m.change >= 0 and "▲" or "▼"
+			label.Text = string.format("%s\n$%s %s%.1f%%", id, Config.Format(m.price), arrow, math.abs(m.change))
+		end
+	end
+end
+
+function World.Build()
+	buildHub()
+	local plots = {}
+	for i = 1, PLOT_COUNT do
+		plots[i] = buildPlot(i)
+	end
+	return plots
+end
+
+return World
+]]></ProtectedString></Properties></Item>
+</Item>
+<Item class="StarterPlayer" referent="RBX8"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX7"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX6"><Properties><string name="Name">GameClient</string><ProtectedString name="Source"><![CDATA[-- Crypto Mining Tycoon: client UI (built from code, phone friendly)
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MarketplaceService = game:GetService("MarketplaceService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local ActionFn = Remotes:WaitForChild("Action")
+
+local F = Config.Format
+local state = nil
+local market = {}
+
+-- helpers ---------------------------------------------------------------
+local function new(class, props, children)
+	local o = Instance.new(class)
+	for k, v in pairs(props or {}) do
+		if k ~= "Parent" then o[k] = v end
+	end
+	for _, c in ipairs(children or {}) do c.Parent = o end
+	if props and props.Parent then o.Parent = props.Parent end
+	return o
+end
+
+local function corner(r) return new("UICorner", { CornerRadius = UDim.new(0, r or 10) }) end
+local function stroke(c, t) return new("UIStroke", { Color = c or Color3.fromRGB(60, 60, 80), Thickness = t or 2 }) end
+local function pad(p) return new("UIPadding", { PaddingLeft = UDim.new(0, p), PaddingRight = UDim.new(0, p), PaddingTop = UDim.new(0, p), PaddingBottom = UDim.new(0, p) }) end
+
+local DARK = Color3.fromRGB(22, 24, 32)
+local PANEL = Color3.fromRGB(32, 35, 46)
+local ACCENT = Color3.fromRGB(0, 152, 234)
+local GREEN = Color3.fromRGB(60, 200, 90)
+local RED = Color3.fromRGB(230, 70, 70)
+
+local function label(props)
+	props.BackgroundTransparency = props.BackgroundTransparency or 1
+	props.Font = props.Font or Enum.Font.GothamBold
+	props.TextColor3 = props.TextColor3 or Color3.new(1, 1, 1)
+	props.TextScaled = props.TextScaled ~= false
+	local maxText = props.MaxText or 28
+	props.MaxText = nil
+	return new("TextLabel", props, { new("UITextSizeConstraint", { MaxTextSize = maxText }) })
+end
+
+local function button(props, onClick)
+	props.BackgroundColor3 = props.BackgroundColor3 or ACCENT
+	props.Font = props.Font or Enum.Font.GothamBlack
+	props.TextColor3 = props.TextColor3 or Color3.new(1, 1, 1)
+	props.TextScaled = true
+	props.AutoButtonColor = true
+	local maxText = props.MaxText or 24
+	props.MaxText = nil
+	local b = new("TextButton", props, { corner(8), new("UITextSizeConstraint", { MaxTextSize = maxText }), pad(4) })
+	b.Activated:Connect(onClick)
+	return b
+end
+
+-- root ----------------------------------------------------------------------
+local gui = new("ScreenGui", { Name = "MinerUI", ResetOnSpawn = false, IgnoreGuiInset = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
+
+-- toasts
+local toastHolder = new("Frame", { Size = UDim2.new(0.6, 0, 0.3, 0), Position = UDim2.new(0.2, 0, 0.2, 0),
+	BackgroundTransparency = 1, Parent = gui }, {
+	new("UIListLayout", { VerticalAlignment = Enum.VerticalAlignment.Top, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 4) }),
+})
+local function toast(text, color)
+	local t = label({ Text = text, Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 0.2,
+		BackgroundColor3 = DARK, TextColor3 = color or Color3.new(1, 1, 1), Parent = toastHolder, MaxText = 22 })
+	corner(8).Parent = t
+	task.delay(3, function()
+		TweenService:Create(t, TweenInfo.new(0.4), { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
+		task.wait(0.4)
+		t:Destroy()
+	end)
+end
+
+-- top HUD -------------------------------------------------------------------
+local top = new("Frame", { Size = UDim2.new(1, -20, 0, 92), Position = UDim2.new(0, 10, 0, 6),
+	BackgroundTransparency = 1, Parent = gui })
+new("UISizeConstraint", { MaxSize = Vector2.new(700, 92), Parent = top })
+top.AnchorPoint = Vector2.new(0.5, 0)
+top.Position = UDim2.new(0.5, 0, 0, 6)
+
+local cashLabel = label({ Size = UDim2.new(1, 0, 0, 36), Text = "$0", TextColor3 = GREEN,
+	Font = Enum.Font.GothamBlack, MaxText = 34, Parent = top })
+local multLabel = label({ Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 34),
+	Text = "", TextColor3 = Color3.fromRGB(255, 210, 90), MaxText = 14, Parent = top })
+
+local coinRow = new("Frame", { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 52),
+	BackgroundTransparency = 1, Parent = top }, {
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6) }),
+})
+local coinChips = {}
+for _, c in ipairs(Config.Coins) do
+	local chip = new("Frame", { Size = UDim2.new(1 / #Config.Coins, -6, 1, 0), BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.15, Parent = coinRow }, { corner(8), stroke(c.color, 1.5) })
+	local amount = label({ Size = UDim2.new(1, -8, 0.55, 0), Position = UDim2.new(0, 4, 0, 1),
+		Text = c.id .. " 0", TextColor3 = c.color, MaxText = 18, Parent = chip })
+	local info = label({ Size = UDim2.new(1, -8, 0.42, 0), Position = UDim2.new(0, 4, 0.55, 0),
+		Text = "", TextColor3 = Color3.fromRGB(200, 200, 210), Font = Enum.Font.Gotham, MaxText = 12, Parent = chip })
+	coinChips[c.id] = { amount = amount, info = info }
+end
+
+-- bottom nav ------------------------------------------------------------------
+local nav = new("Frame", { Size = UDim2.new(1, -20, 0, 56), AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -8), BackgroundTransparency = 1, Parent = gui }, {
+	new("UISizeConstraint", { MaxSize = Vector2.new(700, 56) }),
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6) }),
+})
+
+-- panel -------------------------------------------------------------------
+local panel = new("Frame", { Size = UDim2.new(0.94, 0, 0.62, 0), AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.53, 0), BackgroundColor3 = PANEL, Visible = false, Parent = gui },
+	{ corner(14), stroke(ACCENT, 2), new("UISizeConstraint", { MaxSize = Vector2.new(620, 520) }) })
+local panelTitle = label({ Size = UDim2.new(1, -60, 0, 40), Position = UDim2.new(0, 14, 0, 6),
+	Text = "", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, Parent = panel })
+button({ Size = UDim2.fromOffset(40, 40), Position = UDim2.new(1, -46, 0, 6), Text = "X", BackgroundColor3 = RED, Parent = panel },
+	function() panel.Visible = false end)
+local content = new("ScrollingFrame", { Size = UDim2.new(1, -16, 1, -56), Position = UDim2.new(0, 8, 0, 50),
+	BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	BorderSizePixel = 0, Parent = panel })
+
+local updaters = {}
+local currentTab = nil
+
+local function clearContent()
+	for _, c in ipairs(content:GetChildren()) do c:Destroy() end
+	updaters = {}
+	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = content })
+	content.CanvasPosition = Vector2.new()
+end
+
+local function row(height, order)
+	return new("Frame", { Size = UDim2.new(1, -8, 0, height), BackgroundColor3 = DARK, LayoutOrder = order or 0, Parent = content },
+		{ corner(10) })
+end
+
+local function act(action, arg)
+	local ok, msg = ActionFn:InvokeServer(action, arg)
+	if msg then toast(msg, ok and GREEN or RED) end
+	return ok
+end
+
+-- case opening animation --------------------------------------------------------
+local caseOverlay = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
+	BackgroundTransparency = 0.35, Visible = false, ZIndex = 20, Parent = gui })
+local caseWindow = new("Frame", { Size = UDim2.new(0.95, 0, 0, 120), AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.45), BackgroundColor3 = DARK, ClipsDescendants = true, ZIndex = 21, Parent = caseOverlay },
+	{ corner(12), stroke(ACCENT, 2), new("UISizeConstraint", { MaxSize = Vector2.new(640, 120) }) })
+local strip = new("Frame", { Size = UDim2.new(0, 0, 1, -16), Position = UDim2.new(0, 0, 0, 8),
+	BackgroundTransparency = 1, ZIndex = 22, Parent = caseWindow })
+new("Frame", { Size = UDim2.new(0, 4, 1, 0), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0),
+	BackgroundColor3 = Color3.fromRGB(255, 220, 60), BorderSizePixel = 0, ZIndex = 25, Parent = caseWindow })
+local caseResultLabel = label({ Size = UDim2.new(0.9, 0, 0, 50), AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0.45, 70), Text = "", ZIndex = 21, Font = Enum.Font.GothamBlack, MaxText = 32, Parent = caseOverlay })
+local caseQueue, caseBusy = {}, false
+
+local TILE = 100
+local function tile(rigId, x)
+	local rig = Config.GetRig(rigId)
+	local color = Config.RarityColors[rig.rarity]
+	local f = new("Frame", { Size = UDim2.fromOffset(TILE - 6, 100), Position = UDim2.fromOffset(x, 0),
+		BackgroundColor3 = PANEL, ZIndex = 22, Parent = strip }, { corner(8), stroke(color, 3) })
+	label({ Size = UDim2.new(1, -6, 0.6, 0), Position = UDim2.fromOffset(3, 4), Text = rig.name, ZIndex = 23, MaxText = 16, Parent = f })
+	label({ Size = UDim2.new(1, -6, 0.3, 0), Position = UDim2.new(0, 3, 0.65, 0), Text = rig.rarity, TextColor3 = color, ZIndex = 23, MaxText = 14, Parent = f })
+end
+
+local function playCase(caseId, rigId)
+	caseBusy = true
+	local case = Config.GetCase(caseId)
+	for _, c in ipairs(strip:GetChildren()) do c:Destroy() end
+	caseResultLabel.Text = case.name
+	caseResultLabel.TextColor3 = case.color
+	caseOverlay.Visible = true
+	local odds = Config.CaseOdds(case, false)
+	local function randomRig()
+		local r, acc = math.random() * 100, 0
+		for _, o in ipairs(odds) do
+			acc += o.pct
+			if r <= acc then return o.rig end
+		end
+		return odds[1].rig
+	end
+	local count, winIndex = 50, 44
+	for i = 1, count do
+		tile(i == winIndex and rigId or randomRig(), (i - 1) * TILE)
+	end
+	strip.Size = UDim2.new(0, count * TILE, 1, -16)
+	local windowWidth = caseWindow.AbsoluteSize.X
+	strip.Position = UDim2.new(0, windowWidth / 2 - TILE / 2, 0, 8)
+	local finalX = windowWidth / 2 - ((winIndex - 1) * TILE + TILE / 2) + math.random(-30, 30)
+	local tw = TweenService:Create(strip, TweenInfo.new(4.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+		{ Position = UDim2.new(0, finalX, 0, 8) })
+	tw:Play()
+	tw.Completed:Wait()
+	local rig = Config.GetRig(rigId)
+	caseResultLabel.Text = "You got " .. rig.name .. "!"
+	caseResultLabel.TextColor3 = Config.RarityColors[rig.rarity]
+	task.wait(2)
+	caseOverlay.Visible = false
+	caseBusy = false
+	if #caseQueue > 0 then
+		local nextCase = table.remove(caseQueue, 1)
+		playCase(nextCase[1], nextCase[2])
+	end
+end
+
+Remotes:WaitForChild("CaseResult").OnClientEvent:Connect(function(caseId, rigId)
+	if caseBusy then
+		table.insert(caseQueue, { caseId, rigId })
+	else
+		task.spawn(playCase, caseId, rigId)
+	end
+end)
+
+-- tabs ---------------------------------------------------------------------------
+local tabs = {}
+
+function tabs.Shop()
+	panelTitle.Text = "Rig Shop"
+	local info = label({ Size = UDim2.new(1, -8, 0, 22), Text = "", TextColor3 = Color3.fromRGB(190, 190, 200),
+		Font = Enum.Font.Gotham, MaxText = 16, LayoutOrder = 0, Parent = content })
+	table.insert(updaters, function()
+		info.Text = string.format("Working rigs: %d / %d slots (best rigs work first)", state.ActiveCount, state.Slots)
+	end)
+	local order = 1
+	for _, rig in ipairs(Config.Rigs) do
+		if rig.shop then
+			local color = Config.RarityColors[rig.rarity]
+			local coin = Config.GetCoin(rig.coin)
+			local r = row(64, order)
+			order += 1
+			stroke(color, 1.5).Parent = r
+			label({ Size = UDim2.new(0.6, 0, 0.5, 0), Position = UDim2.new(0, 10, 0, 4), Text = rig.name,
+				TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = color, MaxText = 20, Parent = r })
+			local owned = label({ Size = UDim2.new(0.6, 0, 0.4, 0), Position = UDim2.new(0, 10, 0.55, 0),
+				Text = "", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.Gotham,
+				TextColor3 = coin.color, MaxText = 14, Parent = r })
+			local b = button({ Size = UDim2.new(0.34, 0, 1, -14), Position = UDim2.new(0.64, 0, 0, 7),
+				Text = "$" .. F(rig.price), Parent = r }, function() act("BuyRig", rig.id) end)
+			table.insert(updaters, function()
+				owned.Text = string.format("+%s %s/s  ·  owned %d", F(rig.rate), rig.coin, state.Rigs[rig.id] or 0)
+				b.BackgroundColor3 = state.Cash >= rig.price and GREEN or Color3.fromRGB(80, 80, 90)
+			end)
+		end
+	end
+end
+
+function tabs.Cases()
+	panelTitle.Text = "Cases"
+	local order = 0
+	for _, case in ipairs(Config.Cases) do
+		local robux = case.productKey ~= nil
+		local product
+		if robux then
+			for _, p in ipairs(Config.Products) do if p.key == case.productKey then product = p end end
+		end
+		if not (robux and state.Restricted) then
+			local r = row(150, order)
+			order += 1
+			stroke(case.color, 2).Parent = r
+			label({ Size = UDim2.new(0.6, 0, 0, 28), Position = UDim2.new(0, 10, 0, 6), Text = case.name,
+				TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = case.color, Font = Enum.Font.GothamBlack, Parent = r })
+			local priceText = robux and ("R$ " .. product.price) or ("$" .. F(case.price))
+			local b = button({ Size = UDim2.new(0.36, 0, 0, 40), Position = UDim2.new(0.62, 0, 0, 6), Text = "Open " .. priceText,
+				BackgroundColor3 = robux and Color3.fromRGB(0, 170, 80) or ACCENT, Parent = r }, function()
+				if robux then
+					if product.id == 0 then toast("Coming soon!", RED) return end
+					MarketplaceService:PromptProductPurchase(player, product.id)
+				else
+					act("OpenCase", case.id)
+				end
+			end)
+			-- odds disclosure
+			local oddsBox = label({ Size = UDim2.new(1, -20, 0, 96), Position = UDim2.new(0, 10, 0, 48),
+				Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+				Font = Enum.Font.Gotham, RichText = true, TextWrapped = true, MaxText = 14, Parent = r })
+			table.insert(updaters, function()
+				local lucky = state.Passes.Lucky
+				local parts = {}
+				for _, o in ipairs(Config.CaseOdds(case, lucky)) do
+					local rig = Config.GetRig(o.rig)
+					local col = Config.RarityColors[rig.rarity]
+					table.insert(parts, string.format('<font color="#%s">%s</font> %.1f%%', col:ToHex(), rig.name, o.pct))
+				end
+				oddsBox.Text = (lucky and "Odds (Lucky): " or "Odds: ") .. table.concat(parts, "  ·  ")
+				if not robux then
+					b.BackgroundColor3 = state.Cash >= case.price and ACCENT or Color3.fromRGB(80, 80, 90)
+				end
+			end)
+		end
+	end
+	if state.Restricted then
+		label({ Size = UDim2.new(1, -8, 0, 40), Text = "Robux cases are not available in your region.",
+			Font = Enum.Font.Gotham, TextColor3 = Color3.fromRGB(180, 180, 190), MaxText = 14, LayoutOrder = 100, Parent = content })
+	end
+end
+
+function tabs.Exchange()
+	panelTitle.Text = "Exchange"
+	local order = 0
+	for _, c in ipairs(Config.Coins) do
+		local r = row(70, order)
+		order += 1
+		stroke(c.color, 1.5).Parent = r
+		local top1 = label({ Size = UDim2.new(0.6, 0, 0.5, 0), Position = UDim2.new(0, 10, 0, 4), Text = "",
+			TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = c.color, Parent = r })
+		local bottom = label({ Size = UDim2.new(0.6, 0, 0.4, 0), Position = UDim2.new(0, 10, 0.55, 0), Text = "",
+			TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.Gotham, MaxText = 14, Parent = r })
+		button({ Size = UDim2.new(0.34, 0, 1, -14), Position = UDim2.new(0.64, 0, 0, 7), Text = "Sell",
+			BackgroundColor3 = GREEN, Parent = r }, function() act("Sell", c.id) end)
+		table.insert(updaters, function()
+			local m = market[c.id] or { price = c.base, change = 0 }
+			local amount = state.Coins[c.id] or 0
+			top1.Text = string.format("%s %s", F(amount), c.id)
+			bottom.Text = string.format("1 %s = $%s  %s%.1f%%  →  $%s", c.id, F(m.price),
+				m.change >= 0 and "▲" or "▼", math.abs(m.change), F(amount * m.price))
+			bottom.TextColor3 = m.change >= 0 and GREEN or RED
+		end)
+	end
+	local r = row(56, order)
+	button({ Size = UDim2.new(1, -14, 1, -14), Position = UDim2.fromOffset(7, 7), Text = "SELL ALL",
+		BackgroundColor3 = GREEN, Parent = r }, function() act("Sell") end)
+	label({ Size = UDim2.new(1, -8, 0, 36), Text = "Tip: prices change every few seconds. Sell when ▲!",
+		Font = Enum.Font.Gotham, TextColor3 = Color3.fromRGB(180, 180, 190), MaxText = 14, LayoutOrder = order + 1, Parent = content })
+end
+
+function tabs.Rebirth()
+	panelTitle.Text = "Rebirth"
+	local r = row(200, 0)
+	local text = label({ Size = UDim2.new(1, -20, 0, 120), Position = UDim2.fromOffset(10, 8), Text = "",
+		TextWrapped = true, RichText = true, MaxText = 20, Parent = r })
+	local b = button({ Size = UDim2.new(1, -20, 0, 54), Position = UDim2.new(0, 10, 1, -62), Text = "REBIRTH",
+		BackgroundColor3 = Color3.fromRGB(255, 170, 0), Parent = r }, function() act("Rebirth") end)
+	table.insert(updaters, function()
+		local nextMult = Config.RebirthMultiplier(state.Rebirths + 1)
+		text.Text = string.format(
+			"Rebirths: <b>%d</b>\nCost: <b>$%s</b>\nReward: income <b>x%s</b> forever, <b>+%d</b> rig slots\n<font color=\"#ff8080\">Resets cash, coins and shop rigs. Case rigs stay!</font>",
+			state.Rebirths, F(state.RebirthCost), tostring(nextMult), Config.SlotsPerRebirth)
+		b.BackgroundColor3 = state.Cash >= state.RebirthCost and Color3.fromRGB(255, 170, 0) or Color3.fromRGB(80, 80, 90)
+	end)
+end
+
+function tabs.Store()
+	panelTitle.Text = "Robux Store"
+	local order = 0
+	local function item(entry, isPass)
+		local r = row(64, order)
+		order += 1
+		stroke(Color3.fromRGB(0, 170, 80), 1.5).Parent = r
+		label({ Size = UDim2.new(0.6, 0, 0.5, 0), Position = UDim2.new(0, 10, 0, 4), Text = entry.name,
+			TextXAlignment = Enum.TextXAlignment.Left, Parent = r })
+		label({ Size = UDim2.new(0.6, 0, 0.4, 0), Position = UDim2.new(0, 10, 0.55, 0), Text = entry.desc,
+			TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.Gotham, TextColor3 = Color3.fromRGB(190, 190, 200),
+			MaxText = 14, Parent = r })
+		local b = button({ Size = UDim2.new(0.34, 0, 1, -14), Position = UDim2.new(0.64, 0, 0, 7),
+			Text = "R$ " .. entry.price, BackgroundColor3 = Color3.fromRGB(0, 170, 80), Parent = r }, function()
+			if entry.id == 0 then toast("Coming soon!", RED) return end
+			if isPass then
+				if state.Passes[entry.key] then return end
+				MarketplaceService:PromptGamePassPurchase(player, entry.id)
+			else
+				MarketplaceService:PromptProductPurchase(player, entry.id)
+			end
+		end)
+		if isPass then
+			table.insert(updaters, function()
+				if state.Passes[entry.key] then
+					b.Text = "OWNED"
+					b.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+				end
+			end)
+		end
+	end
+	label({ Size = UDim2.new(1, -8, 0, 26), Text = "Game Passes", TextColor3 = Color3.fromRGB(255, 210, 90),
+		LayoutOrder = order, Parent = content })
+	order += 1
+	for _, p in ipairs(Config.GamePasses) do item(p, true) end
+	label({ Size = UDim2.new(1, -8, 0, 26), Text = "Boosts & Packs", TextColor3 = Color3.fromRGB(255, 210, 90),
+		LayoutOrder = order, Parent = content })
+	order += 1
+	for _, p in ipairs(Config.Products) do
+		local isCase = p.key == "GramCase" or p.key == "MythicCase"
+		if not (isCase and state.Restricted) then item(p, false) end
+	end
+end
+
+local function runUpdaters()
+	if not state or not panel.Visible then return end
+	for _, fn in ipairs(updaters) do pcall(fn) end
+end
+
+local function openTab(name)
+	if not state then return end
+	if panel.Visible and currentTab == name then
+		panel.Visible = false
+		return
+	end
+	currentTab = name
+	clearContent()
+	tabs[name]()
+	panel.Visible = true
+	runUpdaters()
+end
+
+for _, def in ipairs({
+	{ "Shop", "SHOP", ACCENT },
+	{ "Cases", "CASES", Color3.fromRGB(170, 70, 255) },
+	{ "Exchange", "SELL", GREEN },
+	{ "Rebirth", "REBIRTH", Color3.fromRGB(255, 150, 0) },
+	{ "Store", "R$", Color3.fromRGB(0, 170, 80) },
+}) do
+	button({ Size = UDim2.new(0.2, -6, 1, 0), Text = def[2], BackgroundColor3 = def[3], Parent = nav },
+		function() openTab(def[1]) end)
+end
+
+-- updates -------------------------------------------------------------------------
+local function refreshHUD()
+	if not state then return end
+	cashLabel.Text = "$" .. F(state.Cash)
+	local m = string.format("Income x%s", F(state.Multiplier))
+	if state.BoostLeft > 0 then
+		m ..= string.format("  ·  x3 BOOST %d:%02d", state.BoostLeft // 60, state.BoostLeft % 60)
+	end
+	if state.Rebirths > 0 then m ..= "  ·  Rebirth " .. state.Rebirths end
+	multLabel.Text = m
+	for _, c in ipairs(Config.Coins) do
+		local chip = coinChips[c.id]
+		local mk = market[c.id] or { price = c.base, change = 0 }
+		chip.amount.Text = c.id .. " " .. F(state.Coins[c.id] or 0)
+		chip.info.Text = string.format("+%s/s · $%s %s", F(state.Rates[c.id] or 0), F(mk.price), mk.change >= 0 and "▲" or "▼")
+	end
+end
+
+Remotes:WaitForChild("State").OnClientEvent:Connect(function(s)
+	state = s
+	refreshHUD()
+	runUpdaters()
+end)
+
+Remotes:WaitForChild("Market").OnClientEvent:Connect(function(m)
+	market = m
+	refreshHUD()
+	runUpdaters()
+end)
+
+Remotes:WaitForChild("Notify").OnClientEvent:Connect(function(text, color)
+	toast(text, color)
+end)
+]]></ProtectedString></Properties></Item>
+</Item>
+</Item>
+</roblox>
